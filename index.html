@@ -333,6 +333,8 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 <style>
 .rdmap{position:relative;height:clamp(320px,42vw,460px);border-radius:18px;overflow:hidden;background:#0B101D;border:1px solid var(--line-100)}
 .rdmap .leaflet-container{background:#0B101D;font:12px var(--fs)}
+.rdmap .osm{filter:saturate(.55) contrast(.95)}
+.rdmap .osm.dark{filter:invert(1) hue-rotate(185deg) brightness(.82) contrast(.92) saturate(.45)}
 .rdmsg[hidden]{display:none}
 .rdmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--ink-200);font-size:14px;z-index:500;pointer-events:none}
 .rdctl{display:flex;gap:12px;align-items:center;margin-top:12px}.rdctl input{flex:1;accent-color:#4D8DFF;min-height:44px}
@@ -1245,7 +1247,7 @@ async function loadRadar(){if(!D)return;const msg=$('#rdMsg');
  if(!window.L){msg.textContent='The radar map couldn’t load.';return}
  const lat=+S.loc.lat,lon=+S.loc.lon;
  if(!RD.map){RD.map=L.map('rdmap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,minZoom:3,maxZoom:9}).setView([lat,lon],7);
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkUI()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).on('tileload',()=>{RD.ok++;msg.hidden=true}).on('tileerror',()=>{RD.err++;if(!RD.ok&&RD.err>3){msg.hidden=false;msg.textContent='Map tiles can’t load here. The radar works on the published site.'}}).addTo(RD.map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:darkUI()?'osm dark':'osm',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileload',()=>{RD.ok++;msg.hidden=true}).on('tileerror',()=>{RD.err++;if(!RD.ok&&RD.err>3){msg.hidden=false;msg.textContent='The map couldn’t load right now. Try refreshing.'}}).addTo(RD.map);
   RD.me=L.circleMarker([lat,lon],{radius:7,color:'#FFE15A',weight:3,fillColor:'#FFE15A',fillOpacity:.35}).addTo(RD.map)}
  else{RD.map.setView([lat,lon],RD.map.getZoom());RD.me.setLatLng([lat,lon])}
  try{const j=await getJSON('https://api.rainviewer.com/public/weather-maps.json');const fr=(j.radar&&j.radar.past)||[];if(!fr.length)throw new Error('none');
@@ -1253,7 +1255,7 @@ async function loadRadar(){if(!D)return;const msg=$('#rdMsg');
   const sl=$('#rdSlide');sl.max=fr.length-1;$('#rdCtl').hidden=false;showFrame(fr.length-1);if(RD.playing)playRadar()}
  catch(e){msg.hidden=false;msg.textContent='Radar data isn’t available right now.'}}
 function showFrame(i){if(!RD.layers.length)return;RD.i=(i+RD.layers.length)%RD.layers.length;RD.layers.forEach((l,k)=>l.setOpacity(k===RD.i?.8:0));$('#rdSlide').value=RD.i;
- const t=RD.frames[RD.i].time*1e3,ago=Math.round((Date.now()-t)/6e4),lab=hm(t+D.off*1e3);$('#rdLab').textContent=lab;$('#rdTime').textContent=ago<=12?'Latest · '+lab:ago+' min ago';$('#rdTime').className='pill '+(ago<=12?'ok':'idle')}
+ const t=RD.frames[RD.i].time*1e3,lt0=RD.frames[RD.frames.length-1].time*1e3,ago=Math.round((Date.now()-t)/6e4),la=Math.round((Date.now()-lt0)/6e4);$('#rdLab').textContent=RD.i===RD.frames.length-1?'Latest':'−'+ago+' min';$('#rdLab').title=hm(t+D.off*1e3);$('#rdTime').textContent=la<=20?'Updated '+la+' min ago':'Radar delayed';$('#rdTime').className='pill '+(la<=20?'ok':'wait')}
 function playRadar(){clearTimeout(RD.timer);if(!RD.playing||!RD.layers.length)return;const last=RD.i===RD.layers.length-1;RD.timer=setTimeout(()=>{showFrame(RD.i+1);playRadar()},last?1800:550)}
 /* ---------- dashboard (TV) mode ---------- */
 const TV={on:false,t:0,i:0,lock:null,clk:0};

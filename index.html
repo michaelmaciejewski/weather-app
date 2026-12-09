@@ -29,7 +29,7 @@
 --fd:"Michroma","Inter",system-ui,sans-serif;--fs:"Inter",system-ui,-apple-system,sans-serif;--fm:"JetBrains Mono",ui-monospace,"SF Mono",monospace;--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
+html{scroll-padding-top:96px}
 body{margin:0;color:var(--ink-100);font:15px/1.6 var(--fs);overflow-x:clip;background-color:var(--bg-000);background-image:radial-gradient(60% 40% at 12% 4%,var(--au1),transparent 70%),radial-gradient(50% 35% at 88% 10%,var(--au2),transparent 70%),radial-gradient(55% 40% at 60% 100%,var(--au3),transparent 70%);background-attachment:fixed;min-height:100vh}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .glass{position:relative;isolation:isolate;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--stroke);border-radius:22px;box-shadow:inset 0 1px 0 var(--hl),0 20px 54px var(--shade)}
@@ -202,7 +202,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
   </div>
   <div class="pmf"><span class="muted">Drag or use the arrows to reorder. Tap the house to set your home place.</span><button class="btn pri" id="pmDone">Done</button></div>
 </dialog>
-<section class="hero" id="hero" aria-label="Current conditions">
+<section class="hero" id="hero" data-nav="Now" aria-label="Current conditions">
   <div class="scene" id="scene" aria-hidden="true"></div>
   <div class="precip" id="precip" aria-hidden="true"></div>
   <div class="hin">
@@ -242,7 +242,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .pb.me .bar i{background:var(--app)}
 .pb.me span{font-weight:600}
 </style>
-<section class="band"><div class="pan glass">
+<section id="cmpsec" data-nav="How today compares" class="band"><div class="pan glass">
   <div class="ph"><h2 class="dt">How today compares</h2><span class="muted" id="cmpSub"></span></div>
   <div class="cmp" id="cmp"></div>
 </div></section>
@@ -265,7 +265,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .hw[open] summary::before{content:"−"}
 .hw p{margin:6px 0 0;font-size:14px;color:var(--ink-200);max-width:75ch;line-height:1.6}
 </style>
-<section class="band" id="feel"><div class="pan glass">
+<section class="band" id="feel" data-nav="What it feels like"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">What it feels like</h2><p class="muted" style="margin:4px 0 0">Each reading translated into what you'll actually notice outside.</p></div></div>
   <div id="feelRows"></div>
   <div class="tune">
@@ -283,7 +283,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .tip b{font-family:var(--fm);font-weight:500}
 #hfig{min-height:320px}
 </style>
-<section class="band"><div class="pan glass">
+<section id="hrs" data-nav="Next 48 hours" class="band"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Next 48 hours</h2><p class="muted" id="hsub" style="margin:4px 0 0">Blended forecast with the range across sources</p></div>
     <div class="seg" role="group" aria-label="Chart metric" id="metric"><button data-m="temp" aria-pressed="true">Temperature</button><button data-m="models" aria-pressed="false">By source</button><button data-m="feels" aria-pressed="false">Feels like</button><button data-m="wind" aria-pressed="false">Wind</button><button data-m="pp" aria-pressed="false">Rain/snow chance</button></div></div>
   <div class="fig" id="hfig"><svg id="hsvg" role="img" aria-label="Hourly forecast chart"></svg><div class="tip" id="tip" hidden></div></div>
@@ -341,20 +341,20 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .rdleg a{color:var(--brand-ink)}
 .leaflet-control-attribution{background:rgba(11,16,29,.7)!important;color:#A3ADC2!important}.leaflet-control-attribution a{color:#C9D2E6!important}
 </style>
-<section class="band" id="radar"><div class="pan glass">
+<section class="band" id="radar" data-nav="Radar"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Radar</h2><p class="muted" id="rdSub" style="margin:4px 0 0">Rain and snow over the last 2 hours</p></div><span class="pill idle" id="rdTime">–</span></div>
   <div class="rdmap" id="rdmap"><div class="rdmsg" id="rdMsg">Loading radar…</div></div>
   <div class="rdctl" id="rdCtl" hidden><button class="ib pl" id="rdPlay" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><input type="range" id="rdSlide" min="0" max="0" value="0" aria-label="Radar time"><span class="muted num" id="rdLab"></span></div>
   <div class="rdleg"><span>Light</span><i></i><span>Heavy</span><span style="margin-left:auto">Radar by <a href="https://www.rainviewer.com/">RainViewer</a></span></div>
 </div></section>
 <style>#rdCtl[hidden]{display:none}</style>
-<section class="band" id="ens"><div class="pan glass">
+<section class="band" id="ens" data-nav="Possible outcomes"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Possible outcomes</h2><p class="muted" id="ensSub" style="margin:4px 0 0">Loading the forecast ensembles…</p></div>
     <div class="seg" role="group" aria-label="Outcome type" id="ensM"><button data-e="temp" aria-pressed="true">Temperature</button><button data-e="snow" aria-pressed="false">Snow</button><button data-e="rain" aria-pressed="false">Rain</button></div></div>
   <div class="ensg"><div><div class="fig" id="efig"><svg id="esvg" role="img" aria-label="Every ensemble forecast run drawn as a line"></svg><div class="tip" id="etip" hidden></div></div><div class="legend" id="eleg"></div></div><div class="odds" id="odds"></div></div>
   <details class="hw"><summary>How to read this</summary><p>Weather is chaotic: a tiny change in today's conditions can grow into a big difference a week from now. So forecasters run the same model many times, each starting from slightly different conditions. This chart shows 82 of those runs: 51 from the European ECMWF ensemble and 31 from the US GEFS ensemble. Where the thin lines bunch together, the forecast is confident; where they fan out, anything in that range could happen. The bold line is the middle outcome and the shaded band covers the middle 80% of runs. A “70% chance” means 70% of the runs showed it.</p></details>
 </div></section>
-<section class="band" id="blend"><div class="pan glass">
+<section class="band" id="blend" data-nav="The blend"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">The blend</h2><p class="muted" style="margin:4px 0 0">Eight forecasts from weather services around the world, combined into one.</p></div><span class="pill idle" id="srcCount">–</span></div>
   <div class="how3">
     <div class="st"><svg viewBox="0 0 140 52" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M4 30 C30 12 50 40 74 22 S120 30 136 16" style="stroke:var(--c0)"/><path d="M4 34 C30 18 52 44 74 28 S118 36 136 22" style="stroke:var(--c1)"/><path d="M4 26 C28 10 50 34 74 18 S120 24 136 12" style="stroke:var(--c2)"/><path d="M4 38 C30 24 54 46 74 32 S118 40 136 28" style="stroke:var(--c4)"/><path d="M4 30 C30 16 50 38 74 26 S118 34 136 26" style="stroke:var(--c5)"/></g></svg><p><b>1. Collect.</b> Eight weather services each run their own computer model of the atmosphere. Each one gives a slightly different answer.</p></div>
@@ -394,7 +394,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 @media(max-width:700px){.accr{grid-template-columns:24px minmax(0,1fr) 112px;gap:6px 10px}.ebar i{max-width:44px}.accr .e3,.accr .bi,.accr.h .e3,.accr.h .bi{display:none}}
 .bh2{font:600 clamp(18px,2.2vw,22px)/1.35 var(--fs);margin:0;max-width:62ch}
 </style>
-<section class="band" id="acc"><div class="pan glass">
+<section class="band" id="acc" data-nav="Who's been right"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Who's been right</h2><p class="muted" id="accSub" style="margin:4px 0 0">Checking each model's recent forecasts against what actually happened…</p></div><span class="pill idle" id="accPill">–</span></div>
   <p class="bh2" id="accHead"></p>
   <div class="accl" id="accRows"></div>
@@ -424,7 +424,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .best .r{font:500 22px/1.3 var(--fs);margin:12px 0 0}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 </style>
-<section class="band grid2">
+<section id="days10" data-nav="10 days" class="band grid2">
   <div class="pan glass">
     <div class="ph"><h2 class="dt">10 days</h2><span class="muted">Pick a day to score it</span></div>
     <ul class="days" id="days"></ul>
@@ -517,13 +517,13 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .heatw{position:relative;height:clamp(300px,34vw,380px)}.heatw svg{position:absolute;inset:0;width:100%;height:100%}
 .hscale{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--ink-300)}.hscale i{flex:1;max-width:320px;height:8px;border-radius:4px}
 </style>
-<section class="band" id="heatsec"><div class="pan glass">
+<section class="band" id="heatsec" data-nav="10-day heatmap"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">10-day heatmap</h2><p class="muted" style="margin:4px 0 0">Every hour of the next 10 days at a glance</p></div>
     <div class="seg" role="group" aria-label="Heatmap measure" id="heatM"><button data-hm="temp" aria-pressed="true">Temperature</button><button data-hm="pp" aria-pressed="false">Rain/snow</button><button data-hm="wind" aria-pressed="false">Wind</button><button data-hm="cloud" aria-pressed="false">Clouds</button></div></div>
   <div class="heatw" id="heatw"><svg id="heatsvg" role="img" aria-label="Grid of hourly forecasts for 10 days"></svg><div class="tip" id="htip" hidden></div></div>
   <div class="hscale" id="hscale"></div>
 </div></section>
-<section class="band" id="sunsky"><div class="pan glass">
+<section class="band" id="sunsky" data-nav="Sun and sky"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Sun and sky</h2><p class="muted" id="skySub" style="margin:4px 0 0"></p></div><span class="pill idle" id="skyPill">–</span></div>
   <div class="sky3" id="sky3"><canvas id="skyc" role="img" aria-label="A 3D view of the sky, showing the sun's position and colour of the sky"></canvas><svg id="arc" class="fb" viewBox="0 0 600 320" hidden></svg>
     <div class="hud"><p class="t" id="sT">Loading sky…</p><p class="ph3" id="sPhase"></p><p class="a" id="sAltTxt"></p></div><div class="cmp3" id="cmp3" aria-hidden="true"></div></div>
@@ -533,7 +533,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
   <p class="muted" id="dlText" style="margin:14px 0 0"></p>
   <details class="hw"><summary>How to read this</summary><p>This is the sky as you'd see it looking toward the sun from where you are, with compass directions along the horizon. The sky's colour is calculated from the sun's real position: blue when it's high, orange and pink when it's low, deep blue during twilight, and black with stars at night. Slide through the day or press play to watch it. First light and last light are when the sky is bright enough to see outside without lights.</p></details>
 </div></section>
-<section class="band" id="moonsec"><div class="pan glass">
+<section class="band" id="moonsec" data-nav="Moon"><div class="pan glass">
   <div class="ph"><h2 class="dt">Moon</h2><span class="pill idle" id="moonPill">–</span></div>
   <div class="moong"><canvas id="moonc" width="320" height="320" role="img" aria-label="Today's moon phase"></canvas><div class="moonf" id="moonf"></div><div class="mph" id="mph"></div></div>
   <details class="hw"><summary>How to read this</summary><p>The moon picture is lit the way it looks tonight. The moon takes about 29.5 days to go from new (dark) to full and back. Its distance changes through the month: when a full moon happens near its closest point, it looks slightly bigger and brighter, which is often called a supermoon. A bright moon washes out faint stars, so new moon weeks are best for stargazing.</p></details>
@@ -569,7 +569,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .stmet{margin:20px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line-100);font-size:14px;color:var(--ink-200)}
 .stmet b{color:var(--ink-100)}
 </style>
-<section class="band" id="stars"><div class="pan glass">
+<section class="band" id="stars" data-nav="Stargazing"><div class="pan glass">
   <button class="ph phb" id="stTog" aria-expanded="false" aria-controls="stBody"><div><h2 class="dt">Stargazing</h2><p class="muted" id="stSub" style="margin:4px 0 0"></p><p class="stsum" id="stSum"></p></div><span class="phr"><span class="pill idle" id="stPill">–</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
   <div id="stBody" hidden>
   <div class="stg">
@@ -641,7 +641,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .ski .hot{color:var(--app);font-weight:600}
 .skiwrap{max-height:560px;overflow:auto;border-radius:12px;border:1px solid var(--line-100)}
 </style>
-<section class="band" id="skisec"><div class="pan glass">
+<section class="band" id="skisec" data-nav="Ski and snow"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Ski and snow report</h2><p class="muted" id="skiSub" style="margin:4px 0 0">Snow at every ski area near you</p></div><span class="pill idle" id="powder">–</span></div>
   <div class="skih"><div class="ctl" style="margin:0"><label for="skiState" class="muted">Show resorts in</label><select id="skiState" aria-label="Region"></select></div><span class="muted" id="skiUpd"></span></div>
   <div class="favm" id="skiFavs"></div>
@@ -651,7 +651,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
   <div class="skiwrap scroll"><table class="ski"><thead><tr id="skiHead"></tr></thead><tbody id="skiRows"><tr><td colspan="8" class="muted" style="text-align:left">Loading resorts…</td></tr></tbody></table></div>
   <details class="hw"><summary>How to read this</summary><p>For each ski area, Weather Blend runs the forecast at the top of the mountain, because summits get colder air and more snow than the base. “New snow” is what fell in the last 24 or 72 hours, and “Next 3 days” is what's forecast to fall. “Snow depth” is the total snow on the ground. These come from weather models, not from the resorts' own snow stakes, so they can differ from official reports, especially for small storms. “Groomers” is our estimate of how groomed runs will feel, from recent snow and whether it thawed and refroze. “Measured” readings come from the nearest USDA SNOTEL weather station, which records real snow depth every day. Road information comes straight from CDOT's COtrip feed. Check a resort's own site before you drive. Tap ☆ to add a resort to My mountains, tap any column heading to sort, and tap a resort to see its full forecast.</p></details>
 </div></section>
-<section class="band">
+<section id="onthis" data-nav="On this date" class="band">
   <div class="pan glass">
     <div class="ph"><h2 class="dt">On this date</h2><span class="muted" id="histYrs"></span></div>
     <p style="margin:0;color:var(--ink-200)" id="histText">Loading past years…</p>
@@ -659,7 +659,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
     <details class="hw"><summary>How to read this</summary><p>Each blue dot is the actual high on this date in a past year, measured from historical weather records. The dashed line is their average, and the yellow dot is this year's forecast. A dot far above or below the line was an unusual day.</p></details>
   </div>
 </section>
-<section class="band" id="stripesec"><div class="pan glass">
+<section class="band" id="stripesec" data-nav="Climate stripes"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Climate stripes</h2><p class="muted" id="strSub" style="margin:4px 0 0">Every year since 1940 at this spot, coolest blue to warmest red</p></div></div>
   <div class="stripes" id="stripes"><p class="muted" style="margin:0">Loading 85 years of temperatures…</p></div>
   <div class="strax" id="strax"></div>
@@ -680,7 +680,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 footer{padding:40px 0 56px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--ink-300);font-size:13px}
 footer a{color:var(--brand-ink)}
 </style>
-<section class="band"><div class="pan glass">
+<section id="alertsec" data-nav="My alerts" class="band"><div class="pan glass">
   <div class="ph"><h2 class="dt">My alerts</h2><button class="btn" id="notify">Notify me in this browser</button></div>
   <div class="tg" id="atog"></div>
   <p class="muted" style="margin:10px 0 0">Checks every 10 minutes while the app is open. Official warnings from the National Weather Service always show for US locations.</p>
@@ -694,9 +694,32 @@ footer a{color:var(--brand-ink)}
 <dialog class="pm" id="shareDlg" aria-labelledby="shT"><div class="pmh"><h2 class="dt" id="shT">Share today</h2><button class="ib" id="shX" aria-label="Close">✕</button></div>
   <div class="pmb"><img id="shImg" alt="Today's forecast card" style="width:100%;border-radius:16px;display:block;border:1px solid var(--line-100)"><p class="muted" id="shNote" style="margin:10px 0 0"></p></div>
   <div class="pmf"><button class="btn" id="shCopy">Copy link</button><span style="display:flex;gap:8px"><a class="btn" id="shDl" download="weather-blend.png">Download</a><button class="btn pri" id="shGo" hidden>Share…</button></span></div></dialog>
+<nav class="jump" aria-label="Jump to a section">
+  <div id="navM" class="glass" hidden><div class="jh">Jump to</div><div id="navL"></div></div>
+  <div class="jbar glass"><button type="button" id="navUp" aria-label="Previous section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="navB" aria-expanded="false" aria-controls="navM"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span id="navCur">Now</span></button><button type="button" id="navDn" aria-label="Next section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+</nav>
 <div class="tvbar" id="tvBar" hidden><div class="tvc"><span class="num" id="tvClock">–</span><span id="tvDate"></span></div><div class="tvn"><b id="tvPlace"></b><span id="tvNow"></span></div><div class="tvp"><span class="muted" id="tvNext"></span><button class="btn" id="tvX">Exit</button></div></div>
 </main>
 <style>
+/* section jump menu (shared with the Flight Log) */
+.jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
+.jbar button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:999px;color:var(--ink-100);font:600 13px var(--fs);transition:background .15s}
+.jbar button:hover,.jbar button:focus-visible{background:color-mix(in srgb,var(--ink-100) 10%,transparent)}
+.jbar button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#navCur{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#navM{width:250px;max-height:min(70vh,560px);overflow:auto;border-radius:18px;padding:8px;box-shadow:0 20px 40px -16px rgba(0,0,0,.5);transform-origin:bottom right;animation:jIn .16s ease-out}
+#navM[hidden]{display:none}
+@keyframes jIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.jh{font:700 10px var(--fs);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-300);padding:6px 10px 8px}
+#navL a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink-100);text-decoration:none;font-size:14px}
+#navL a i{font:600 11px var(--fm);font-style:normal;color:var(--ink-300);width:18px}
+#navL a:hover,#navL a:focus-visible{background:color-mix(in srgb,var(--ink-100) 8%,transparent);outline:none}
+#navL a[aria-current="true"]{background:color-mix(in srgb,var(--ink-100) 12%,transparent);font-weight:600}
+#navL a[aria-current="true"] i{color:var(--app)}
+@media(max-width:700px){#navCur{max-width:110px}.jump{right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){#navM{animation:none}}
+body.tv .jump{display:none}
 /* Professional pass: calmer solid panels, quieter labels, sticky nav, line icons */
 .inst{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 0;padding:18px 20px;border-radius:18px;border:1px solid var(--line-100);background:var(--bg-200)}
 .inst[hidden],.tvbar[hidden]{display:none}
@@ -1466,7 +1489,7 @@ const RESORTS=[
 ['Park City','Utah',40.6514,-111.508,6800,10026],['Deer Valley','Utah',40.6374,-111.4783,6570,9570],['Snowbasin','Utah',41.216,-111.8569,6391,9350],['Powder Mountain','Utah',41.379,-111.7807,6900,9422],
 ['Brian Head','Utah',37.7021,-112.8499,9600,11307],['Sundance','Utah',40.3934,-111.5888,6100,8250],
 ['Palisades Tahoe','California',39.197,-120.2357,6200,9050],['Northstar','California',39.2746,-120.121,6330,8610],['Heavenly','California',38.9353,-119.94,6540,10067],['Kirkwood','California',38.685,-120.0652,7800,9876],
-['Mammoth Mountain','California',37.6308,-119.0326,7953,11053],['Sugar Bowl','California',39.3047,-120.3339,6883,8383],['Snow Summit','California',34.2364,-116.8897,7000,8200],
+['Mammoth Mountain','California',37.6308,-119.0326,7953,11053],['Sugar Bowl','California',39.3047,-120.3339,6883,8383],['Snow Summit','California',34.2364,-116.8897,7000,8200],['Dodge Ridge','California',38.1899,-119.9555,6600,8200],['Bear Valley','California',38.4925,-120.0047,6600,8500],['China Peak','California',37.2367,-119.1567,7030,8709],['Sierra-at-Tahoe','California',38.7996,-120.0807,6640,8852],['Homewood','California',39.0857,-120.16,6230,7880],['Boreal','California',39.3361,-120.3497,7200,7700],['Mt. Shasta Ski Park','California',41.3186,-122.203,5500,6890],['Mountain High','California',34.377,-117.6915,6600,8200],
 ['Jackson Hole','Wyoming',43.5875,-110.8279,6311,10450],['Grand Targhee','Wyoming',43.7903,-110.958,7851,9920],
 ['Big Sky','Montana',45.2857,-111.4012,7500,11166],['Whitefish Mountain','Montana',48.4846,-114.354,4464,6817],['Bridger Bowl','Montana',45.8174,-110.8966,6100,8800],
 ['Sun Valley','Idaho',43.6977,-114.3514,5750,9150],['Schweitzer','Idaho',48.3678,-116.6229,4000,6400],['Bogus Basin','Idaho',43.7641,-116.1027,5800,7582],
@@ -1477,10 +1500,13 @@ const RESORTS=[
 ['Bretton Woods','New Hampshire',44.258,-71.441,1500,3100],['Loon Mountain','New Hampshire',44.0364,-71.6214,950,3050],['Sugarloaf','Maine',45.0314,-70.3131,1417,4237],['Sunday River','Maine',44.4734,-70.8568,800,3150],
 ['Whiteface','New York',44.3659,-73.9026,1220,4650]];
 const SKI_STATES=[...new Set(RESORTS.map(r=>r[1]))];
-function skiRegion(){const pick=store.get('skiState',null);if(pick)return pick;const txt=((S.here&&S.here.region)||'')+' '+(S.loc.region||'');const st=SKI_STATES.find(x=>txt.includes(x));return st||'near'}
+function autoRegion(){const at={lat:+S.loc.lat,lon:+S.loc.lon};let b=null,bd=1e9;for(const r of RESORTS){const d=km(at,{lat:r[2],lon:r[3]});if(d<bd){bd=d;b=r}}if(b&&bd<=300)return b[1];const txt=S.loc.region||'';return SKI_STATES.find(x=>txt.includes(x))||'near'}
+function skiRegion(){const a=autoRegion(),p=store.get('skiPick',null);return p&&p.auto===a?p.pick:a}
+function favRegion(reg){if(reg!=='near')return reg;const at={lat:+S.loc.lat,lon:+S.loc.lon};return RESORTS.slice().sort((x,y)=>km(at,{lat:x[2],lon:x[3]})-km(at,{lat:y[2],lon:y[3]}))[0][1]}
 function skiList(reg){if(reg==='near'){const at={lat:S.loc.lat,lon:S.loc.lon};return RESORTS.map(r=>({r,d:km(at,{lat:r[2],lon:r[3]})})).sort((a,b)=>a.d-b.d).slice(0,12).map(x=>x.r)}return RESORTS.filter(r=>r[1]===reg)}
 S.ski={key:'',rows:[],at:0,sort:['next',-1]};
-S.skiFav=store.get('skiFav',['Loveland','Breckenridge']);
+S.skiFavBy=store.get('skiFavBy',null);if(!S.skiFavBy){S.skiFavBy={Colorado:store.get('skiFav',['Loveland','Breckenridge']),California:['Dodge Ridge']};store.set('skiFavBy',S.skiFavBy)}
+S.skiFav=[];S.favReg='Colorado';
 function surfaceOf(H,ni){const T=H.temperature_2m||[],sn=H.snowfall||[];const n24=sum(sn,ni-23,ni+1),n72=sum(sn,ni-71,ni+1);
  const past=T.slice(Math.max(0,ni-36),ni+1).filter(x=>x!=null),next=T.slice(ni+1,ni+13).filter(x=>x!=null);if(!past.length)return['Unknown',''];
  const pmx=Math.max(...past),pmn=Math.min(...past),fmx=next.length?Math.max(...next):pmx;
@@ -1491,7 +1517,7 @@ function surfaceOf(H,ni){const T=H.temperature_2m||[],sn=H.snowfall||[];const n2
  if(pmx<-6)return['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'];
  return['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']}
 const skiNear=()=>RESORTS.some(r=>km({lat:+S.loc.lat,lon:+S.loc.lon},{lat:r[2],lon:r[3]})<=300);
-async function loadSki(force){const sec=$('#skisec');sec.hidden=!skiNear();if(sec.hidden)return;const reg=skiRegion(),list0=skiList(reg),favs=RESORTS.filter(r=>S.skiFav.includes(r[0])),list=[...new Set([...list0,...favs])],key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample+S.skiFav.join();
+async function loadSki(force){const sec=$('#skisec');sec.hidden=!skiNear();if(sec.hidden)return;const reg=skiRegion();S.favReg=favRegion(reg);S.skiFav=(S.skiFavBy[S.favReg]||[]).slice();const list0=skiList(reg),favs=RESORTS.filter(r=>S.skiFav.includes(r[0])),list=[...new Set([...list0,...favs])],key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample+S.skiFav.join();
  if(!force&&S.ski.key===key&&Date.now()-S.ski.at<18e5)return renderSki();
  const sel=$('#skiState');sel.innerHTML=`<option value="near">Nearest to me</option>`+SKI_STATES.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');sel.value=reg;
  const ft=f=>Math.round(f/3.28084);let rows=[];const SURF=[['Fresh snow','Groomers will have new snow on top. Soft and grippy.'],['Firm early','It thawed then refroze, so groomers start firm or icy and soften as the day warms.'],['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'],['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']];
@@ -1517,16 +1543,16 @@ function renderSki(){if(!S.ski.rows.length)return;const at={lat:S.loc.lat,lon:S.
   return`<div class="fm"><h3><span>${esc(x.name)}</span><span style="display:flex;gap:8px;align-items:center">${pw?'<span class="pill ok">Powder</span>':''}<button data-fv="${esc(x.name)}" aria-label="Remove ${esc(x.name)} from my mountains" title="Remove" style="color:var(--app);font-size:18px">★</button></span></h3>
   <div class="nums"><div><b class="${x.n24>=15?'hot':''}">${fSn(x.n24)}</b><span>New, 24 h</span></div><div><b class="${x.next>=15?'hot':''}">${fSn(x.next)}</b><span>Next 3 days</span></div><div><b>${fT(x.t)}</b><span>At the top</span></div></div>
   <div><p class="surf">Groomers: ${esc(x.surf[0])}</p><p>${esc(x.surf[1])}${(x.gmax||x.g)>=65?' Strong gusts could close upper lifts.':''}</p></div>
-  ${sn?`<p class="meas">${sn}</p>`:''}<button class="open" data-r2="${esc(x.name)}">See full forecast →</button></div>`}).join(''):'<p class="muted" style="margin:0">Tap ☆ next to any resort to add it to My mountains.</p>';
+  ${sn?`<p class="meas">${sn}</p>`:''}<button class="open" data-r2="${esc(x.name)}">See full forecast →</button></div>`}).join(''):`<p class="muted" style="margin:0">No favourite ski areas in ${esc(S.favReg)} yet. Tap ☆ next to any resort to add it to My mountains.</p>`;
  const pw=$('#powder'),fp=favR.find(x=>(x.next||0)>=15||(x.n24||0)>=15),big=Math.max(a?a.n24||0:0,b?b.next||0:0);pw.className='pill '+(fp||big>=15?'ok':big>=5?'wait':'idle');pw.textContent=fp?`Powder at ${fp.name}`:a&&(a.n24||0)>=15?'Powder day somewhere':b&&(b.next||0)>=15?'Powder on the way':big>=5?'Some fresh snow':'Quiet snow week';
- $('#skiSub').textContent=`My mountains plus ${rest.length+favR.filter(x=>S.ski.inReg.has(x.name)).length} ${S.ski.reg==='near'?'nearest ski areas':S.ski.reg+' ski areas'}, estimated at each summit${S.sample?' · sample data':''}`;
+ $('#skiSub').textContent=`My ${S.favReg} mountains plus ${rest.length+favR.filter(x=>S.ski.inReg.has(x.name)).length} ${S.ski.reg==='near'?'nearest ski areas':S.ski.reg+' ski areas'}, estimated at each summit${S.sample?' · sample data':''}`;
  $('#skiUpd').textContent=S.sample?'':'Updated '+new Date(S.ski.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 /* ---------- I-70 and mountain roads (CDOT COtrip public feed) ---------- */
 const COTRIP='https://api-511x-co.carsprogram.org/events/map-features?eventClassifications=';
 function firstCoord(g){let c=g&&g.coordinates;while(Array.isArray(c)&&Array.isArray(c[0]))c=c[0];return Array.isArray(c)?c:null}
 function evNow(p,now){const er=p.eventReport||{},w=er.scheduleOccurrences||[];if(!w.length){const b=(er.beginTime||{}).time;return!(b&&b>now)}return w.some(x=>{const a=(x.startTime||{}).time,e=(x.endTime||{}).time;return(!a||a<=now)&&(!e||e>=now)})}
 const stripH=v=>{const d=document.createElement('div');d.innerHTML=String(v||'').replace(/<br\s*\/?>/gi,' ');return(d.textContent||'').replace(/\s+/g,' ').trim()};
-async function loadRoads(){const el=$('#roads'),co=S.ski.reg==='Colorado'||/Colorado/.test(S.loc.region||'')||S.skiFav.some(n=>{const r=RESORTS.find(x=>x[0]===n);return r&&r[1]==='Colorado'});
+async function loadRoads(){const el=$('#roads'),co=S.favReg==='Colorado';
  if(!co){el.hidden=true;return}el.hidden=false;if(S.roads&&Date.now()-S.roads.at<6e5)return renderRoads();
  const L=[['ch','chainLaws','Chain law'],['cl','roadClosures','Closure'],['in','roadReports','Incident'],['wd','winterDriving','Winter driving']];
  if(S.sample){S.roads={at:Date.now(),sample:true,items:[{t:'ch',lab:'Traction law',h:'I-70 westbound from Morrison (exit 259) to Vail (exit 176): Traction Law in effect.',dir:'westbound',u:Date.now()-36e5},{t:'wd',lab:'Winter driving',h:'Icy spots on I-70 at the Eisenhower–Johnson tunnels.',dir:'both',u:Date.now()-72e5}]};return renderRoads()}
@@ -1655,10 +1681,10 @@ $('#pml').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(b.dataset.del!=null){const f=S.favs.splice(+b.dataset.del,1)[0];if(S.home===pkey(f)){S.home=null;store.set('home',null)}saveFavs()}});
 $('#pml').addEventListener('change',e=>{const i=e.target.dataset.nm;if(i==null)return;const v=e.target.value.trim();if(!v){e.target.value=S.favs[+i].name;return}S.favs[+i].name=v;if(isCur(S.favs[+i])){S.loc.name=v;store.set('loc',S.loc)}saveFavs()});
 $('#openTo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S.openTo=b.dataset.o;store.set('openTo',S.openTo);renderPM()});
-$('#skiState').addEventListener('change',e=>{const v=e.target.value;store.set('skiState',v);loadSki(true)});
+$('#skiState').addEventListener('change',e=>{const v=e.target.value,a=autoRegion();store.set('skiPick',v===a?null:{auto:a,pick:v});loadSki(true)});
 $('#skiHead').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk;S.ski.sort=S.ski.sort[0]===k?[k,-S.ski.sort[1]]:[k,k==='name'||k==='dist'?1:-1];renderSki()});
 const openResort=n=>{const r=RESORTS.find(x=>x[0]===n);if(r){setLoc({name:r[0],region:r[1]+' · ski area',lat:r[2],lon:r[3]});scrollTo({top:0,behavior:'smooth'})}};
-const toggleFav=n=>{const i=S.skiFav.indexOf(n);if(i>=0)S.skiFav.splice(i,1);else S.skiFav.push(n);store.set('skiFav',S.skiFav);loadSki(true)};
+const toggleFav=n=>{const r=RESORTS.find(x=>x[0]===n),st=r?r[1]:S.favReg,L=S.skiFavBy[st]=S.skiFavBy[st]||[],i=L.indexOf(n);if(i>=0)L.splice(i,1);else L.push(n);store.set('skiFavBy',S.skiFavBy);loadSki(true)};
 $('#skiRows').addEventListener('click',e=>{const st=e.target.closest('[data-fv]');if(st){e.stopPropagation();toggleFav(st.dataset.fv);return}const tr=e.target.closest('tr[data-r]');if(tr)openResort(tr.dataset.r)});
 $('#skiFavs').addEventListener('click',e=>{const st=e.target.closest('[data-fv]');if(st){toggleFav(st.dataset.fv);return}const o=e.target.closest('[data-r2]');if(o)openResort(o.dataset.r2)});
 $('#skiRows').addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-r]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openResort(tr.dataset.r)}});
@@ -1699,6 +1725,23 @@ $('#shareBtn').addEventListener('click',openShare);
 {const d=$('#shareDlg'),cl=()=>{try{d.close()}catch(e){d.removeAttribute('open')}};$('#shX').addEventListener('click',cl);d.addEventListener('click',e=>{if(e.target===d)cl()});
  $('#shCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://michaelmaciejewski.github.io/weather-app/');$('#shCopy').textContent='Link copied'}catch(e){$('#shCopy').textContent='Copy failed'}})}
 setupInstall();
+/* ---------- section jump menu (same pattern as the Flight Log) ---------- */
+(()=>{const secs=[...document.querySelectorAll('[data-nav]')],nm=$('#navM'),nb=$('#navB');let cur=0;
+ const vis=()=>secs.filter(x=>x.offsetParent!==null&&!x.hidden);
+ const list=()=>{const v=vis();$('#navL').innerHTML=v.map((x,k)=>`<a href="#${x.id}" data-i="${secs.indexOf(x)}"><i>${String(k+1).padStart(2,'0')}</i>${esc(x.dataset.nav)}</a>`).join('');setCur(cur)};
+ const setCur=i=>{cur=i;$('#navCur').textContent=secs[i].dataset.nav;nm.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',+a.dataset.i===i?'true':'false'))};
+ const open=o=>{if(o)list();nm.hidden=!o;nb.setAttribute('aria-expanded',o);if(o){const a=nm.querySelector('a[aria-current="true"]')||nm.querySelector('a');a&&a.focus({preventScroll:true});a&&a.scrollIntoView({block:'nearest'})}};
+ const go=x=>{if(!x)return;x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setCur(secs.indexOf(x))};
+ nb.addEventListener('click',()=>open(nm.hidden));
+ $('#navL').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();open(false);go(secs[+a.dataset.i]);nb.focus({preventScroll:true})});
+ const step=d=>{const v=vis(),y=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;let i=v.findIndex(x=>x.getBoundingClientRect().top>y+4);
+  if(d<0){i=v.findIndex(x=>x.getBoundingClientRect().top>=y-4);i=(i<0?v.length:i)-1;if(i<0)i=0}else if(i<0)i=v.length-1;go(v[i])};
+ $('#navUp').addEventListener('click',()=>step(-1));$('#navDn').addEventListener('click',()=>step(1));
+ document.addEventListener('click',e=>{if(!nm.hidden&&!e.target.closest('.jump'))open(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nm.hidden){open(false);nb.focus()}});
+ nm.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const as=[...nm.querySelectorAll('a')],k=as.indexOf(document.activeElement);as[(k+(e.key==='ArrowDown'?1:-1)+as.length)%as.length].focus()});
+ const upd=()=>{const y=innerHeight*.35;let best=0;secs.forEach((x,i)=>{if(x.offsetParent!==null&&!x.hidden&&x.getBoundingClientRect().top<=y)best=i});if(best!==cur)setCur(best)};
+ let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});setCur(0)})();
 let dragI=null;
 $('#pml').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-i]');if(!li)return;dragI=+li.dataset.i;li.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragI))}catch(x){}});
 $('#pml').addEventListener('dragover',e=>{const li=e.target.closest('li[data-i]');if(!li||dragI==null)return;e.preventDefault();$('#pml').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});

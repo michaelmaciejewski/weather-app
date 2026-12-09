@@ -308,6 +308,10 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .how3 svg{width:100%;height:52px;display:block;margin-bottom:10px}
 .how3 p{margin:0;font-size:14px;color:var(--ink-200);line-height:1.55}.how3 b{color:var(--ink-100)}
 @media(max-width:760px){.how3{grid-template-columns:minmax(0,1fr)}}
+.srctog{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-100);background:var(--bg-200);cursor:pointer;font-size:15px}
+.srctog:hover{border-color:var(--line-200)}.srctog:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.srctog .chev{transition:transform 240ms var(--ease)}.srctog[aria-expanded=true] .chev{transform:rotate(180deg)}
+#srcBody[hidden]{display:none}
 .weights{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
 </style>
 <section class="band" id="blend"><div class="pan glass">
@@ -322,12 +326,21 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
       <p class="eb">Today's forecast</p>
       <p class="bh" id="agreeBig">–</p>
       <p style="margin:6px 0 0;color:var(--ink-200)" id="agreeText"></p>
-      <p class="eb" style="margin-top:24px">How far apart the forecasts are, next 10 days <span class="muted">(shorter bar = more certain)</span></p>
+    </div>
+    <div>
+      <p class="eb">How far apart the forecasts are, next 10 days <span class="muted">(shorter bar = more certain)</span></p>
       <div class="agree" id="agree"></div>
-      <div class="weights"><span class="muted">Weighting</span><div class="seg" role="group" aria-label="Weighting" id="wmode"><button data-w="equal" aria-pressed="true">Equal</button><button data-w="skill" aria-pressed="false">Favor global leaders</button></div></div>
+    </div>
+  </div>
+  <button class="srctog" id="srcTog" aria-expanded="false" aria-controls="srcBody"><span><b>The 8 forecasts</b> <span class="muted" id="srcTogN"></span></span><span class="muted" style="display:flex;align-items:center;gap:6px"><span id="srcTogL">Show</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+  <div id="srcBody" hidden>
+  <div class="grid2" style="gap:32px;margin-top:16px">
+    <div class="scroll"><table class="srcs"><thead><tr><th>Forecast</th><th>High</th><th>Low</th><th>Rain/snow 24 h</th><th>Off by</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+    <div>
+      <div class="weights" style="margin-top:0"><span class="muted">Weighting</span><div class="seg" role="group" aria-label="Weighting" id="wmode"><button data-w="equal" aria-pressed="true">Equal</button><button data-w="skill" aria-pressed="false">Favor global leaders</button></div></div>
       <p class="muted" style="margin:8px 0 0">“Favor global leaders” gives ECMWF and the US forecasters' own forecast extra weight. It's a simple rule of thumb, not a measured accuracy score. Untick a forecast in the table to leave it out.</p>
     </div>
-    <div class="scroll"><table class="srcs"><thead><tr><th>Forecast</th><th>High</th><th>Low</th><th>Rain/snow 24 h</th><th>Off by</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+  </div>
   </div>
 </div></section>
 
@@ -962,7 +975,7 @@ function drawHourly(){const s=$('#hsvg'),W=s.clientWidth,H=s.clientHeight;if(!D|
   :`<span><i style="background:var(--app)"></i>Blended ${m==='temp'?'temperature':m==='feels'?'feels-like':m==='wind'?'wind':'chance of precipitation'}</span>${m==='temp'?'<span><i style="background:var(--app);opacity:.3;height:10px"></i>Where forecasts disagree</span>':''}${m!=='pp'?'<span><i style="background:var(--azure);opacity:.5;height:10px"></i>Rain/snow chance</span>':''}<span><i style="background:var(--bg-300);height:10px"></i>Night</span>`;
  $('#hsub').textContent=`Blended from ${active().length||1} forecast${active().length===1?'':'s'}${m==='temp'?'. The wider the shaded band, the less certain the hour':''}`}
 
-function renderBlend(){const ms=MODELS.filter(m=>S.src[m.id]),td=D.td,ni=D.ni;$('#srcCount').textContent=`${active().length} of ${ms.length} sources on`;$('#srcCount').className='pill '+(active().length>2?'ok':'wait');
+function renderBlend(){const ms=MODELS.filter(m=>S.src[m.id]),td=D.td,ni=D.ni;$('#srcCount').textContent=`${active().length} of ${ms.length} sources on`;$('#srcTogN').textContent=`· ${active().length} of ${ms.length} on · switch sources on or off and change the weighting`;$('#srcTog').querySelector('b').textContent=`The ${ms.length} forecasts`;$('#srcCount').className='pill '+(active().length>2?'ok':'wait');
  const day=D.d.time[td],idx=[];D.h.time.forEach((t,i)=>{if(t.startsWith(day))idx.push(i)});
  const rows=ms.map(m=>{const o=S.src[m.id],a=idx.map(i=>o.temp[i]).filter(x=>x!=null);const hi=a.length?Math.max(...a):null,lo=a.length?Math.min(...a):null;const p=sum(o.pr,ni,ni+24);const on=S.on[m.id]!==false;
   const dv=hi!=null?dT(hi-D.d.max[td]):null;
@@ -1408,6 +1421,8 @@ $('#smTime').addEventListener('click',e=>{const b=e.target.closest('[data-st]');
 try{new IntersectionObserver((es,ob)=>{if(es.some(x=>x.isIntersecting)){loadAstro();loadLibs();ob.disconnect()}},{rootMargin:'800px'}).observe($('#stars'))}catch(e){loadAstro()}
 {const tg=$('#stTog'),body=$('#stBody'),set=o=>{tg.setAttribute('aria-expanded',o);body.hidden=!o};set(!!store.get('stOpen',false));
  tg.addEventListener('click',()=>{const o=tg.getAttribute('aria-expanded')!=='true';set(o);store.set('stOpen',o);if(o){loadAstro();if(D)drawSkyMap()}})}
+{const tg=$('#srcTog'),body=$('#srcBody'),set=o=>{tg.setAttribute('aria-expanded',o);body.hidden=!o;$('#srcTogL').textContent=o?'Hide':'Show'};set(!!store.get('srcOpen',false));
+ tg.addEventListener('click',()=>{const o=tg.getAttribute('aria-expanded')!=='true';set(o);store.set('srcOpen',o)})}
 let dragI=null;
 $('#pml').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-i]');if(!li)return;dragI=+li.dataset.i;li.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragI))}catch(x){}});
 $('#pml').addEventListener('dragover',e=>{const li=e.target.closest('li[data-i]');if(!li||dragI==null)return;e.preventDefault();$('#pml').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});

@@ -389,6 +389,20 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .skyg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:860px){.skyg{grid-template-columns:minmax(0,1fr)}}
 .arcw svg{display:block;width:100%;height:auto;border-radius:20px}
+.sunfig{position:relative;height:clamp(240px,30vw,320px);border-radius:20px;overflow:hidden;touch-action:none;cursor:ew-resize}
+.sunfig>svg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:20px}
+.sread{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:14px}
+.sbig{font:600 24px/1.2 var(--fs);margin:2px 0 0}
+.sm{display:flex;gap:22px;flex-wrap:wrap}
+.sm span{display:flex;flex-direction:column;font-size:12px;color:var(--ink-300)}
+.sm b{font:500 20px/1.2 var(--fm);color:var(--ink-100)}
+.sctl{display:flex;gap:12px;align-items:center;margin-top:14px}
+.sctl input{flex:1;accent-color:#F5B83D;min-height:44px}
+.sctl .btn{border-color:var(--line-200)}
+.sctl .pl{flex:none;background:var(--brand-fill);color:var(--on-brand);border-color:transparent}
+.legend i.dl1{height:0;border-top:2px dashed var(--ink-200);background:none}.legend i.dl2{height:0;border-top:2px dotted var(--ink-200);background:none}
+.seas{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--ink-200);min-height:40px}
+.seas input{width:18px;height:18px;accent-color:var(--brand-fill)}
 .arcw text{font-family:var(--fs)}
 .tw{animation:tw 2.8s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.15}to{opacity:.95}}
@@ -406,14 +420,23 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 <section class="band" id="sunsky"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Sun and sky</h2><p class="muted" id="skySub" style="margin:4px 0 0"></p></div><span class="pill idle" id="skyPill">–</span></div>
   <div class="skyg">
-    <div class="arcw"><svg id="arc" viewBox="0 0 600 320" role="img" aria-label="The sun's path across today's sky"></svg></div>
+    <div class="arcw">
+      <div class="sread"><div><p class="eb" id="sT">Now</p><p class="sbig" id="sPhase">–</p><p class="muted" id="sPhaseX" style="margin:2px 0 0"></p></div>
+        <div class="sm"><span><b class="num" id="sAlt">–</b>Sun height</span><span><b class="num" id="sAz">–</b>Direction</span><span><b class="num" id="sSh">–</b>Your shadow</span></div></div>
+      <div class="sunfig" id="sunfig"><svg id="arc" viewBox="0 0 600 320" role="img" aria-label="The sun's height across today, with sky colour"></svg></div>
+      <div class="sctl"><button class="ib pl" id="sPlay" aria-label="Play the day" title="Play the day"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></button>
+        <input type="range" id="sSlide" min="0" max="1439" step="1" value="720" aria-label="Time of day">
+        <button class="btn" id="sNow">Now</button></div>
+      <label class="seas"><input type="checkbox" id="sSeas"> Compare with the longest and shortest days of the year</label>
+      <div class="legend" id="seasLeg" style="margin-top:4px"></div>
+    </div>
     <div class="skys">
       <div class="sky" id="sky"></div>
       <div class="moon" id="moon"></div>
       <div class="dlw"><p class="eb">Daylight over the next 10 days</p><div class="fig" id="dlfig"><svg id="dl" role="img" aria-label="Hours of daylight by day"></svg></div><p class="muted" id="dlText" style="margin:6px 0 0"></p></div>
     </div>
   </div>
-  <details class="hw"><summary>How to read this</summary><p>The arc is the sun's path across today's sky, from sunrise on the left to sunset on the right. The bright part of the arc is where it has already been. Amber stretches are the golden hours, when low sun gives warm, soft light that photographers love. The daylight chart shows how long each day is. Days shrink toward the winter solstice in December and grow toward the summer solstice in June, fastest around the equinoxes in March and September.</p></details>
+  <details class="hw"><summary>How to read this</summary><p>The chart runs from midnight to midnight. The white curve is the sun's height above the horizon through the day, and the background is painted with the colour of the sky at each moment: navy night, purple twilight, orange golden hour, blue day. Below the horizon, the dashed lines mark the three stages of twilight as the sun sinks further. The dotted pale line is the moon. Drag across the chart or the slider to move through the day, or press play to watch it. “Your shadow” shows how long a person's shadow would be compared with their height. Turn on season comparison to see how much higher the sun climbs on the longest day. The daylight chart shows how long each day is. Days shrink toward the winter solstice in December and grow toward the summer solstice in June, fastest around the equinoxes in March and September.</p></details>
 </div></section>
 
 <style>
@@ -873,6 +896,52 @@ function moonSVG(age,sz){const f=illum(age),wax=age<29.530588853/2,r=sz/2-3,c=sz
  const path=`M${c} ${c-r}A${r} ${r} 0 0 ${wax?1:0} ${c} ${c+r}A${rx} ${r} 0 0 ${f>.5?(wax?1:0):(wax?0:1)} ${c} ${c-r}Z`;
  return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#1C2438" stroke="rgba(255,255,255,.12)"/><path d="${path}" fill="#E8F0FF"/></svg>`}
 let skyAnim=0;
+/* ---------- sun chart (SunCalc + GSAP, loaded when the section is near) ---------- */
+let libsP=null;function loadLibs(){if(libsP)return libsP;const add=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+ libsP=Promise.allSettled([add('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js'),add('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js')]).then(()=>{if(D)renderSky()});return libsP}
+const SKYC=[[-90,'#03050B'],[-18,'#060A1C'],[-12,'#0E1739'],[-6,'#2A2563'],[-2,'#6B3F86'],[0,'#C8667A'],[2,'#FF8F5C'],[6,'#FFC46B'],[12,'#9FD3F2'],[25,'#62AEEE'],[90,'#3A84DE']];
+function skyCol(a){let i=1;while(i<SKYC.length-1&&a>SKYC[i][0])i++;const[a0,c0]=SKYC[i-1],[a1,c1]=SKYC[i],t=clamp((a-a0)/(a1-a0),0,1);
+ const h=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16));const p=h(c0),q=h(c1);return'#'+p.map((v,k)=>Math.round(v+(q[k]-v)*t).toString(16).padStart(2,'0')).join('')}
+const SUN={m:null,live:true,tw:null,play:null,key:'',cache:null,refs:null};
+const deg=r=>r*180/Math.PI;
+function dayBase(){const[y,m,d]=D.d.time[D.td].split('-').map(Number);return Date.UTC(y,m-1,d)-D.off*1e3}
+const nowMin=()=>clamp(Math.floor((Date.now()-dayBase())/6e4),0,1439);
+function sunAt(m){const t=new Date(dayBase()+m*6e4),p=SunCalc.getPosition(t,S.loc.lat,S.loc.lon);return{alt:deg(p.altitude),az:(deg(p.azimuth)+180+360)%360}}
+function phaseOf(a){return a>6?['Daylight','The sun is well up. Full, bright light.']:a>-.833?['Golden hour','The sun is low, so light is warm and soft and shadows are long.']:a>-6?['Civil twilight','The sun just set or is about to rise. Still bright enough to see without lights.']:a>-12?['Nautical twilight','The sky is deep blue. The horizon is still faintly visible.']:a>-18?['Astronomical twilight','Nearly dark. Only the faintest glow remains.']:['Night','Fully dark. The best time for stars.']}
+function sunCache(){const key=S.loc.lat+','+S.loc.lon+D.d.time[D.td];if(SUN.key===key&&SUN.cache)return SUN.cache;const b=dayBase(),yr=+D.d.time[D.td].slice(0,4);
+ const curve=(base)=>{const a=[];for(let m=0;m<=1440;m+=10)a.push(deg(SunCalc.getPosition(new Date(base+m*6e4),S.loc.lat,S.loc.lon).altitude));return a};
+ const moon=[];for(let m=0;m<=1440;m+=10)moon.push(deg(SunCalc.getMoonPosition(new Date(b+m*6e4),S.loc.lat,S.loc.lon).altitude));
+ const jun=Date.UTC(yr,5,21)-D.off*1e3,dec=Date.UTC(yr,11,21)-D.off*1e3,north=S.loc.lat>=0;
+ SUN.key=key;SUN.cache={sun:curve(b),moon,long:curve(north?jun:dec),short:curve(north?dec:jun),times:SunCalc.getTimes(new Date(b+12*36e5),S.loc.lat,S.loc.lon),mt:SunCalc.getMoonTimes(new Date(b+12*36e5),S.loc.lat,S.loc.lon)};return SUN.cache}
+const lt=dt=>dt&&!isNaN(dt)?hm(dt.getTime()+D.off*1e3):'–';
+function drawSunChart(){const svg=$('#arc'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const C=sunCache(),narrow=W<520;svg.removeAttribute('viewBox');
+ const top=Math.max(40,Math.ceil((Math.max(...C.sun,...($('#sSeas').checked?C.long:[]))+12)/10)*10),bot=-30,pl=narrow?30:38,pr=10,pt=12,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+ const X=m=>pl+iw*m/1440,Y=a=>pt+ih*(top-clamp(a,bot,top))/(top-bot),Yr=a=>pt+ih*(top-a)/(top-bot);
+ let o=`<defs><radialGradient id="sg2"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset=".35" stop-color="#FFE15A" stop-opacity=".45"/><stop offset="1" stop-color="#FFE15A" stop-opacity="0"/></radialGradient><clipPath id="pc"><rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" rx="12"/></clipPath></defs><g clip-path="url(#pc)">`;
+ const sw=iw/144+.6;C.sun.forEach((a,i)=>{if(i<144)o+=`<rect x="${X(i*10).toFixed(1)}" y="${pt}" width="${sw.toFixed(1)}" height="${ih}" fill="${skyCol(a)}"/>`});
+ o+=`<rect x="${pl}" y="${Y(0)}" width="${iw}" height="${ih-(Y(0)-pt)}" fill="rgba(3,5,11,.45)"/>`;
+ [[-6,'Civil twilight'],[-12,'Nautical'],[-18,'Astronomical']].forEach(([a,l])=>{o+=`<line x1="${pl}" x2="${pl+iw}" y1="${Y(a)}" y2="${Y(a)}" stroke="rgba(255,255,255,.14)" stroke-dasharray="2 5"/>`;if(!narrow)o+=`<text x="${pl+iw-8}" y="${Y(a)-4}" text-anchor="end" font-size="11" fill="rgba(255,255,255,.5)">${l}</text>`});
+ o+=`<line x1="${pl}" x2="${pl+iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><text x="${pl+8}" y="${Y(0)-6}" font-size="11" fill="rgba(255,255,255,.75)">Horizon</text>`;
+ const line=a=>a.map((v,i)=>(i?'L':'M')+X(i*10).toFixed(1)+' '+Yr(Math.max(v,bot-40)).toFixed(1)).join('');
+ if($('#sSeas').checked){o+=`<path d="${line(C.long)}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5" stroke-dasharray="6 5"/><path d="${line(C.short)}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+  $('#seasLeg').innerHTML=`<span><i class="dl1"></i>Longest day (June 21): ${Math.round(Math.max(...C.long))}° at noon, ${dur(C.long.filter(a=>a>-.833).length*10)} of daylight</span><span><i class="dl2"></i>Shortest day (Dec 21): ${Math.round(Math.max(...C.short))}° at noon, ${dur(C.short.filter(a=>a>-.833).length*10)} of daylight</span>`}else $('#seasLeg').innerHTML='';
+ o+=`<path d="${line(C.moon)}" fill="none" stroke="#D6F4FF" stroke-width="1.4" stroke-dasharray="1 4" stroke-linecap="round" opacity=".7"/>`;
+ o+=`<path id="spath" d="${line(C.sun)}" fill="none" stroke="#FFF6D6" stroke-width="2.6" stroke-linejoin="round"/>`;
+ const nm=nowMin();o+=`<line x1="${X(nm)}" x2="${X(nm)}" y1="${pt}" y2="${pt+ih}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><text x="${X(nm)+4}" y="${pt+14}" font-size="11" fill="rgba(255,255,255,.8)">Now</text>`;
+ const pk=C.sun.indexOf(Math.max(...C.sun));if(C.sun[pk]>0)o+=`<text x="${X(pk*10)}" y="${Y(C.sun[pk])-10}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Noon peak ${Math.round(C.sun[pk])}°</text>`;
+ o+=`<g id="mk2"><circle r="7" fill="#E8F0FF" opacity=".9"/></g><g id="mk"><circle r="30" fill="url(#sg2)" class="pulse"/><circle r="9" fill="#FFE15A" stroke="#fff" stroke-width="1.5"/></g></g>`;
+ for(let a=0;a<=top;a+=30)o+=`<text x="${pl-6}" y="${Y(a)+4}" text-anchor="end" font-size="11" font-family="var(--fm)" fill="var(--ink-300)">${a}°</text>`;
+ const st=narrow?6:3;for(let h=0;h<=24;h+=st){const lab=h===0||h===24?'12 AM':h===12?'Noon':(h%12)+(h<12?' AM':' PM');o+=`<text x="${X(h*60)}" y="${H-8}" text-anchor="${h===0?'start':h===24?'end':'middle'}" font-size="11" font-family="var(--fm)" fill="var(--ink-300)">${lab}</text>`}
+ svg.innerHTML=o;SUN.refs={X,Y,mk:svg.querySelector('#mk'),mk2:svg.querySelector('#mk2')};setSun(SUN.m==null?nm:SUN.m,true)}
+function setSun(m,quiet){m=clamp(Math.round(m),0,1439);SUN.m=m;const r=SUN.refs;if(!r)return;const p=sunAt(m),mp=SunCalc.getMoonPosition(new Date(dayBase()+m*6e4),S.loc.lat,S.loc.lon),ma=deg(mp.altitude);
+ r.mk.setAttribute('transform',`translate(${r.X(m).toFixed(1)} ${r.Y(p.alt).toFixed(1)})`);r.mk.setAttribute('opacity',p.alt>-1?1:.45);
+ r.mk2.setAttribute('transform',`translate(${r.X(m).toFixed(1)} ${r.Y(ma).toFixed(1)})`);r.mk2.setAttribute('opacity',ma>0?1:0);
+ const sl=$('#sSlide');if(+sl.value!==m)sl.value=m;const ph=phaseOf(p.alt);
+ $('#sT').textContent=(SUN.live&&Math.abs(m-nowMin())<2?'Now · ':'')+fmt(dayBase()+m*6e4+D.off*1e3,{hour:'numeric',minute:'2-digit'});
+ $('#sPhase').textContent=ph[0];$('#sPhaseX').textContent=ph[1];
+ $('#sAlt').textContent=(p.alt>=0?'':'−')+Math.abs(p.alt).toFixed(0)+'°';$('#sAz').textContent=Math.round(p.az)+'° '+compass(p.az);
+ $('#sSh').textContent=p.alt<=0?'None':p.alt<2?'Very long':(1/Math.tan(p.alt*Math.PI/180)).toFixed(1)+'× height'}
+function sunGo(to,dur){if(window.gsap){if(SUN.tw)SUN.tw.kill();const o={m:SUN.m??0};SUN.tw=gsap.to(o,{m:to,duration:dur,ease:'power2.out',onUpdate:()=>setSun(o.m)})}else setSun(to)}
 function renderSky(){const d=D.d,td=D.td,sr=P(d.sunrise[td]),ss=P(d.sunset[td]),len=(ss-sr)/6e4,now=Date.now()+D.off*1e3,g=60/len;
  const f=(now-sr)/(ss-sr),day=f>=0&&f<=1,before=f<0,golden=day&&(f<g||f>1-g),noon=sr+(ss-sr)/2;
  const nsr=before?sr:(d.sunrise[td+1]?P(d.sunrise[td+1]):sr+864e5);
@@ -887,8 +956,14 @@ function renderSky(){const d=D.d,td=D.td,sr=P(d.sunrise[td]),ss=P(d.sunset[td]),
  const nm=age<1.85?'New moon':age<5.54?'Waxing crescent':age<9.23?'First quarter':age<12.92?'Waxing gibbous':age<16.61?'Full moon':age<20.3?'Waning gibbous':age<23.99?'Last quarter':age<27.68?'Waning crescent':'New moon';
  const toFull=((P2/2-age)%P2+P2)%P2,toNew=P2-age;const st=dayScore('stars',td);
  $('#moon').innerHTML=moonSVG(age,64)+`<div><b>${nm}</b> <span class="muted">· ${Math.round(fl*100)}% lit</span><div class="muted" style="margin-top:2px">${inD('Full moon',toFull)} · ${inD('new moon',toNew)}</div><div class="muted">Stargazing tonight: ${verdict(st.s).toLowerCase()} (${st.s}/100)</div></div>`;
- drawArc(f,g,day,golden,before,{sr:d.sunrise[td],ss:d.sunset[td],noon,age});drawDaylight(len,chg)}
-function drawArc(f,g,day,golden,before,o){const svg=$('#arc'),fk=clamp(600/(svg.clientWidth||600),1,1.85),FS=n=>(n*fk).toFixed(1),cx=300,cy=236,rx=228,ry=176;const pt=t=>{const a=Math.PI*(1-t);return[cx+rx*Math.cos(a),cy-ry*Math.sin(a)]};
+ if(window.SunCalc){const T=SunCalc.getTimes(new Date(dayBase()+12*36e5),S.loc.lat,S.loc.lon),mt=SunCalc.getMoonTimes(new Date(dayBase()+12*36e5),S.loc.lat,S.loc.lon),pk=sunAt(Math.round((T.solarNoon-dayBase())/6e4));
+  $('#sky').innerHTML=[['First light',lt(T.dawn)],['Sunrise',lt(T.sunrise)],['Morning golden hour ends',lt(T.goldenHourEnd)],['Solar noon',lt(T.solarNoon)+' · '+Math.round(pk.alt)+'° high'],['Evening golden hour',lt(T.goldenHour)],['Sunset',lt(T.sunset)],['Last light',lt(T.dusk)],['Fully dark',lt(T.night)]].map(x=>`<div><p class="eb">${x[0]}</p><p class="v">${esc(x[1])}</p></div>`).join('');
+  const md=$('#moon > div');if(md)md.insertAdjacentHTML('beforeend',`<div class="muted">Moonrise ${mt.rise?lt(mt.rise):'none today'} · moonset ${mt.set?lt(mt.set):'none today'}</div>`);
+  const first=SUN.key!==S.loc.lat+','+S.loc.lon+D.d.time[D.td];if(SUN.live)SUN.m=first?(T.sunrise&&!isNaN(T.sunrise)?Math.max(0,Math.round((T.sunrise-dayBase())/6e4)):0):nowMin();
+  drawSunChart();if(first&&SUN.live)sunGo(nowMin(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.8)}
+ else{drawArc(f,g,day,golden,before,{sr:d.sunrise[td],ss:d.sunset[td],noon,age});loadLibs()}
+ drawDaylight(len,chg)}
+function drawArc(f,g,day,golden,before,o){const svg=$('#arc');svg.setAttribute('viewBox','0 0 600 320');const fk=clamp(600/(svg.clientWidth||600),1,1.85),FS=n=>(n*fk).toFixed(1),cx=300,cy=236,rx=228,ry=176;const pt=t=>{const a=Math.PI*(1-t);return[cx+rx*Math.cos(a),cy-ry*Math.sin(a)]};
  const path=(a,b)=>{let p='';const n=Math.max(2,Math.ceil((b-a)*60));for(let k=0;k<=n;k++){const q=pt(a+(b-a)*k/n);p+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}return p};
  const G=golden?['#2B2466','#8B7CFF','#FF9A5C']:day?['#173A9E','#2F6BFF','#7FC8FF']:['#03050B','#0A1330','#152657'];
  let seed=5;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;let stars='';if(!day)for(let k=0;k<46;k++)stars+=`<circle class="tw" cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*220).toFixed(0)}" r="${(rnd()*1.3+.5).toFixed(1)}" fill="#fff" style="animation-delay:-${(rnd()*3).toFixed(2)}s"/>`;
@@ -1084,6 +1159,17 @@ $('#skiHead').addEventListener('click',e=>{const b=e.target.closest('[data-sk]')
 const openResort=n=>{const r=RESORTS.find(x=>x[0]===n);if(r){setLoc({name:r[0],region:r[1]+' · ski area',lat:r[2],lon:r[3]});scrollTo({top:0,behavior:'smooth'})}};
 $('#skiRows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)openResort(tr.dataset.r)});
 $('#skiRows').addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-r]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openResort(tr.dataset.r)}});
+$('#sSlide').addEventListener('input',e=>{SUN.live=false;if(SUN.tw)SUN.tw.kill();if(SUN.play){SUN.play.kill();SUN.play=null;playIcon(false)}setSun(+e.target.value)});
+$('#sNow').addEventListener('click',()=>{SUN.live=true;if(SUN.play){SUN.play.kill();SUN.play=null;playIcon(false)}sunGo(nowMin(),.9)});
+$('#sSeas').addEventListener('change',()=>{if(window.SunCalc)drawSunChart()});
+const playIcon=on=>{$('#sPlay').innerHTML=on?'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';$('#sPlay').setAttribute('aria-label',on?'Pause':'Play the day')};
+$('#sPlay').addEventListener('click',()=>{if(!window.SunCalc)return;if(SUN.play){SUN.play.kill();SUN.play=null;playIcon(false);return}SUN.live=false;if(SUN.tw)SUN.tw.kill();
+ const o={m:SUN.m>=1430?0:SUN.m};playIcon(true);const done=()=>{SUN.play=null;playIcon(false)};
+ if(window.gsap)SUN.play=gsap.to(o,{m:1439,duration:14*(1439-o.m)/1439,ease:'none',onUpdate:()=>setSun(o.m),onComplete:done});
+ else{const t0=performance.now(),m0=o.m;let raf;const step=t=>{const m=m0+(t-t0)/14e3*1439;setSun(m);if(m<1439&&SUN.play)raf=requestAnimationFrame(step);else done()};SUN.play={kill(){cancelAnimationFrame(raf)}};raf=requestAnimationFrame(step)}});
+{const f=$('#sunfig');const scrub=e=>{if(!SUN.refs)return;const r=f.getBoundingClientRect(),W=r.width,pl=W<520?30:38;SUN.live=false;if(SUN.tw)SUN.tw.kill();if(SUN.play){SUN.play.kill();SUN.play=null;playIcon(false)}setSun((e.clientX-r.left-pl)/(W-pl-10)*1440)};
+ f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);scrub(e)});f.addEventListener('pointermove',e=>{if(e.buttons)scrub(e)})}
+try{new IntersectionObserver((es,ob)=>{if(es.some(x=>x.isIntersecting)){loadLibs();ob.disconnect()}},{rootMargin:'800px'}).observe($('#sunsky'))}catch(e){loadLibs()}
 let dragI=null;
 $('#pml').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-i]');if(!li)return;dragI=+li.dataset.i;li.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragI))}catch(x){}});
 $('#pml').addEventListener('dragover',e=>{const li=e.target.closest('li[data-i]');if(!li||dragI==null)return;e.preventDefault();$('#pml').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});
@@ -1099,9 +1185,9 @@ const toC=v=>imp()?(v-32)*5/9:v;
 $('#cold').addEventListener('input',e=>{S.comfort.cold=Math.min(toC(+e.target.value),S.comfort.hot-2);store.set('comfort',S.comfort);renderComfort();renderHero()});
 $('#hot').addEventListener('input',e=>{S.comfort.hot=Math.max(toC(+e.target.value),S.comfort.cold+2);store.set('comfort',S.comfort);renderComfort();renderHero()});
 $('#atog').addEventListener('change',e=>{const c=e.target.closest('[data-al]');if(!c)return;S.alerts[c.dataset.al]=c.checked;store.set('alerts',S.alerts);renderAlerts()});
-const ro=new ResizeObserver(()=>{drawHourly();drawHistory();if(D)renderSky()});ro.observe($('#hfig'));ro.observe($('#dlfig'));ro.observe($('.arcw'));ro.observe($('#hist'));
+const ro=new ResizeObserver(()=>{drawHourly();drawHistory();if(D){if(window.SunCalc)drawSunChart();else renderSky()}});ro.observe($('#hfig'));ro.observe($('#dlfig'));ro.observe($('#sunfig'));ro.observe($('#hist'));
 setInterval(()=>{if(!S.sample&&document.visibilityState==='visible')load()},6e5);
-setInterval(()=>{if(D&&document.visibilityState==='visible')renderSky()},6e4);
+setInterval(()=>{if(D&&document.visibilityState==='visible'){if(window.SunCalc&&SUN.refs){if(SUN.live&&!SUN.play)setSun(nowMin())}else renderSky()}},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S.sample&&Date.now()-S.updated>6e5)load()});
 {const h=S.favs.find(f=>pkey(f)===S.home);if(h)S.loc={...h};else if(S.loc.here)S.loc={...S.loc,here:false}}
 renderFavs();{const n=document.querySelector('.brand svg');if(n){const c=n.cloneNode(true);c.setAttribute('width','36');c.setAttribute('height','36');c.querySelectorAll('[id]').forEach(e=>e.id='f-'+e.id);let h=c.outerHTML.replace(/url\(#(wi-[a-z]+)\)/g,'url(#f-$1)');$('#ftIcon').innerHTML=h}}load();locateHere(true);

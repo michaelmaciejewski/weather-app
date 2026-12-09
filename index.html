@@ -510,6 +510,29 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 </style>
 <style>
 .skih{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.favm{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:18px}
+.fm{padding:18px;border-radius:18px;background:var(--bg-200);border:1px solid var(--line-100);display:flex;flex-direction:column;gap:10px}
+.fm h3{margin:0;font:600 18px/1.25 var(--fs);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.fm h3 button{all:unset;cursor:pointer}.fm h3 button:focus-visible{outline:2px solid var(--focus)}
+.fm .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fm .nums b{display:block;font:500 clamp(17px,4.6vw,22px)/1.15 var(--fm);color:var(--ink-100);white-space:nowrap}.fm .nums b.hot{color:var(--app)}
+.fm .nums span{font-size:12px;color:var(--ink-300)}
+.fm .surf{font-weight:600;font-size:15px}.fm p{margin:0;font-size:13.5px;color:var(--ink-200);line-height:1.5}
+.fm .meas{padding-top:10px;border-top:1px solid var(--line-100)}
+.fm .open{align-self:flex-start;font-size:13px;color:var(--brand-ink);background:none;border:0;padding:0;cursor:pointer;min-height:32px}
+.skisum2{font-size:14px;color:var(--ink-200);margin:0 0 14px}.skisum2 b{color:var(--ink-100)}
+.roads{margin:0 0 18px;padding:18px;border-radius:18px;border:1px solid var(--line-100)}
+.roads .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.roads h3{margin:0;font:600 16px/1.3 var(--fs)}
+.roads ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.roads li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;line-height:1.45}
+.roads li .tg2{font:600 11px/1.6 var(--fs);padding:1px 8px;border-radius:999px;white-space:nowrap;align-self:start;margin-top:1px}
+.tg2.cl{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}.tg2.ch{background:color-mix(in srgb,var(--warning) 20%,transparent);color:var(--warning)}.tg2.in{background:var(--bg-300);color:var(--ink-200)}
+.roads li small{grid-column:2;color:var(--ink-300);font-size:12.5px}
+.roads .lk{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13.5px}.roads a{color:var(--brand-ink)}
+.ski .st{all:unset;cursor:pointer;color:var(--ink-300);font-size:16px;margin-right:8px;width:22px;display:inline-block;text-align:center}.ski .st[aria-pressed=true]{color:var(--app)}
+.ski tr.fav td{background:color-mix(in srgb,var(--app) 6%,transparent)}.ski tr.fav td:first-child{background:color-mix(in srgb,var(--app) 6%,light-dark(#fff,#0B101D))}
+.ski tr.sep td{border-bottom:2px solid var(--line-200)}
 .skisum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
 @media(max-width:760px){.skisum{grid-template-columns:minmax(0,1fr);gap:8px}.skisum div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 14px}.skisum .eb{grid-column:1/-1}.skisum span.v{font-size:20px;grid-column:2;grid-row:2}.skisum b{grid-column:1;grid-row:2;font-size:15px;margin:0}}
 .swipe{display:none;font-size:12px;color:var(--ink-300);margin:0 0 8px}@media(max-width:760px){.swipe{display:block}}
@@ -532,10 +555,12 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 <section class="band" id="skisec"><div class="pan glass">
   <div class="ph"><div><h2 class="dt">Ski and snow report</h2><p class="muted" id="skiSub" style="margin:4px 0 0">Snow at every ski area near you</p></div><span class="pill idle" id="powder">–</span></div>
   <div class="skih"><div class="ctl" style="margin:0"><label for="skiState" class="muted">Show resorts in</label><select id="skiState" aria-label="Region"></select></div><span class="muted" id="skiUpd"></span></div>
-  <div class="skisum" id="skiSum"></div>
+  <div class="favm" id="skiFavs"></div>
+  <div class="roads" id="roads" hidden></div>
+  <p class="skisum2" id="skiSum"></p>
   <p class="swipe">Swipe the table sideways for more columns →</p>
   <div class="skiwrap scroll"><table class="ski"><thead><tr id="skiHead"></tr></thead><tbody id="skiRows"><tr><td colspan="8" class="muted" style="text-align:left">Loading resorts…</td></tr></tbody></table></div>
-  <details class="hw"><summary>How to read this</summary><p>For each ski area, Weather Blend runs the forecast at the top of the mountain, because summits get colder air and more snow than the base. “New snow” is what fell in the last 24 or 72 hours, and “Next 3 days” is what's forecast to fall. “Snow depth” is the total snow on the ground. These come from weather models, not from the resorts' own snow stakes, so they can differ from official reports, especially for small storms. Check a resort's own site before you drive. Tap any column heading to sort, and tap a resort to see its full forecast.</p></details>
+  <details class="hw"><summary>How to read this</summary><p>For each ski area, Weather Blend runs the forecast at the top of the mountain, because summits get colder air and more snow than the base. “New snow” is what fell in the last 24 or 72 hours, and “Next 3 days” is what's forecast to fall. “Snow depth” is the total snow on the ground. These come from weather models, not from the resorts' own snow stakes, so they can differ from official reports, especially for small storms. “Groomers” is our estimate of how groomed runs will feel, from recent snow and whether it thawed and refroze. “Measured” readings come from the nearest USDA SNOTEL weather station, which records real snow depth every day. Road information comes straight from CDOT's COtrip feed. Check a resort's own site before you drive. Tap ☆ to add a resort to My mountains, tap any column heading to sort, and tap a resort to see its full forecast.</p></details>
 </div></section>
 <section class="band">
   <div class="pan glass">
@@ -622,7 +647,7 @@ const MODELS=[
  {id:'jma_seamless',nm:'JMA',org:'Japan\'s national weather service',c:'var(--c6)',w:.9},
  {id:'nws',nm:'NWS',org:'US forecasters\' own forecast, US only',c:'var(--c7)',w:1.4}];
 const ACTS=[['run','Running'],['bike','Biking'],['ski','Skiing'],['stars','Stargazing'],['grill','Grilling']];
-const ALERTS=[['frost','Frost and freezes'],['swing','Big temperature swings'],['powder','Powder days'],['wind','High wind'],['rain','Rain or snow soon']];
+const ALERTS=[['frost','Frost and freezes'],['swing','Big temperature swings'],['powder','Powder at my mountains'],['wind','High wind'],['rain','Rain or snow soon']];
 const S={units:store.get('units','us'),favs:store.get('favs',[]),loc:store.get('loc',{name:'Denver',region:'Colorado, United States',lat:39.7392,lon:-104.9903}),
  comfort:store.get('comfort',{cold:10,hot:27}),gain:store.get('gain',915),
  alerts:store.get('alerts',{frost:true,swing:true,powder:true,wind:true,rain:true}),on:store.get('on',{}),wmode:store.get('wmode','equal'),
@@ -895,7 +920,8 @@ function computeAlerts(){const h=D.h,ni=D.ni,out=[],A=S.alerts;
  let lo=1e9,li=ni;for(let i=ni;i<ni+24&&i<h.time.length;i++)if(h.temp[i]<lo){lo=h.temp[i];li=i}
  if(A.frost&&lo<=0)out.push({key:'frost'+h.time[li].slice(0,10),lvl:lo<=-7?'warn':'info',t:lo<=-7?'Hard freeze':'Frost',x:`Low of ${fT(lo)} around ${hr(h.time[li])} ${wd(h.time[li])}. Cover plants and protect pipes.`});
  const td=D.td,d=D.d;if(A.swing&&d.max[td+1]!=null){const df=d.max[td+1]-d.max[td];if(Math.abs(df)>=8)out.push({key:'swing'+d.time[td+1],lvl:'warn',t:'Big temperature swing',x:`Tomorrow's high is ${fT(d.max[td+1])}, ${Math.round(Math.abs(dT(df)))}° ${df>0?'warmer':'colder'} than today.`})}
- if(A.powder&&S.summit){for(let k=td;k<td+3&&k<d.time.length;k++){const s=S.summit.d.snow[k]||0;if(s>=15){out.push({key:'powder'+d.time[k],lvl:'info',t:'Powder day',x:`${fS(s)} of new snow forecast at the summit on ${k===td?'today':fmt(d.time[k],{weekday:'long'})}.`});break}}}
+ if(A.powder&&S.ski&&S.ski.rows&&S.ski.rows.length){for(const x of S.ski.rows){if(!S.skiFav.includes(x.r[0]))continue;if((x.next||0)>=15)out.push({key:'pw'+x.r[0]+D.d.time[D.td],lvl:'info',t:`Powder coming to ${x.r[0]}`,x:`${fS(x.next)} of new snow forecast at the summit over the next 3 days.`});else if((x.n24||0)>=15)out.push({key:'pw24'+x.r[0]+D.d.time[D.td],lvl:'info',t:`Powder day at ${x.r[0]}`,x:`${fS(x.n24)} of new snow in the last 24 hours.`})}}
+ else if(A.powder&&S.summit){for(let k=td;k<td+3&&k<d.time.length;k++){const s=S.summit.d.snow[k]||0;if(s>=15){out.push({key:'powder'+d.time[k],lvl:'info',t:'Powder day',x:`${fS(s)} of new snow forecast at the summit on ${k===td?'today':fmt(d.time[k],{weekday:'long'})}.`});break}}}
  let gm=0,gi=ni;for(let i=ni;i<ni+24&&i<h.time.length;i++)if((h.gust[i]||0)>gm){gm=h.gust[i];gi=i}
  if(A.wind&&gm>=65)out.push({key:'wind'+h.time[gi].slice(0,13),lvl:'warn',t:'High wind',x:`Gusts near ${fW(gm)} around ${hr(h.time[gi])} ${wd(h.time[gi])}.`});
  if(A.rain){for(let i=ni;i<ni+6&&i<h.time.length;i++){if((h.pp[i]||0)>=60){const k=kind(h.code[i]);out.push({key:'rain'+h.time[i],lvl:'info',t:k==='snow'?'Snow soon':'Rain soon',x:`${h.pp[i]}% chance ${i===ni?'right now':'by '+hr(h.time[i])}.`});break}}}
@@ -1175,27 +1201,78 @@ const SKI_STATES=[...new Set(RESORTS.map(r=>r[1]))];
 function skiRegion(){const pick=store.get('skiState',null);if(pick)return pick;const txt=((S.here&&S.here.region)||'')+' '+(S.loc.region||'');const st=SKI_STATES.find(x=>txt.includes(x));return st||'near'}
 function skiList(reg){if(reg==='near'){const at={lat:S.loc.lat,lon:S.loc.lon};return RESORTS.map(r=>({r,d:km(at,{lat:r[2],lon:r[3]})})).sort((a,b)=>a.d-b.d).slice(0,12).map(x=>x.r)}return RESORTS.filter(r=>r[1]===reg)}
 S.ski={key:'',rows:[],at:0,sort:['next',-1]};
-async function loadSki(force){const reg=skiRegion(),list=skiList(reg),key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample;
+S.skiFav=store.get('skiFav',['Loveland','Breckenridge']);
+function surfaceOf(H,ni){const T=H.temperature_2m||[],sn=H.snowfall||[];const n24=sum(sn,ni-23,ni+1),n72=sum(sn,ni-71,ni+1);
+ const past=T.slice(Math.max(0,ni-36),ni+1).filter(x=>x!=null),next=T.slice(ni+1,ni+13).filter(x=>x!=null);if(!past.length)return['Unknown',''];
+ const pmx=Math.max(...past),pmn=Math.min(...past),fmx=next.length?Math.max(...next):pmx;
+ if(n24>=7.5)return['Fresh snow','Groomers will have new snow on top. Soft and grippy.'];
+ if(n72>=12)return['Soft, recent snow','A few days of fresh snow. Groomers should be smooth and forgiving.'];
+ if(fmx>4)return['Spring-like','Above freezing today, so snow will turn soft and slushy, especially in the afternoon.'];
+ if(pmx>1&&pmn<-3)return['Firm early','It thawed then refroze, so groomers start firm or icy and soften as the day warms.'];
+ if(pmx<-6)return['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'];
+ return['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']}
+async function loadSki(force){const reg=skiRegion(),list0=skiList(reg),favs=RESORTS.filter(r=>S.skiFav.includes(r[0])),list=[...new Set([...list0,...favs])],key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample+S.skiFav.join();
  if(!force&&S.ski.key===key&&Date.now()-S.ski.at<18e5)return renderSki();
  const sel=$('#skiState');sel.innerHTML=`<option value="near">Nearest to me</option>`+SKI_STATES.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');sel.value=reg;
- const ft=f=>Math.round(f/3.28084);let rows=[];
- if(S.sample){let seed=9;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;rows=list.map(r=>{const k=rnd();return{r,n24:+(k*14).toFixed(1),n72:+(k*22+rnd()*6).toFixed(1),next:+(rnd()*30).toFixed(1),depth:60+rnd()*90,t:-10-rnd()*8,g:20+rnd()*50}})}
- else{try{let j=await getJSON(`${OM}?latitude=${list.map(r=>r[2]).join(',')}&longitude=${list.map(r=>r[3]).join(',')}&elevation=${list.map(r=>ft(r[5])).join(',')}&current=temperature_2m,wind_gusts_10m&hourly=snowfall,snow_depth&past_days=3&forecast_days=4&timezone=auto`);
+ const ft=f=>Math.round(f/3.28084);let rows=[];const SURF=[['Fresh snow','Groomers will have new snow on top. Soft and grippy.'],['Firm early','It thawed then refroze, so groomers start firm or icy and soften as the day warms.'],['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'],['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']];
+ if(S.sample){let seed=9;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;rows=list.map(r=>{const k=rnd(),n24=+(k*14).toFixed(1);return{r,n24,n72:+(k*22+rnd()*6).toFixed(1),next:+(rnd()*30).toFixed(1),depth:60+rnd()*90,t:-10-rnd()*8,g:20+rnd()*50,surf:n24>7.5?SURF[0]:SURF[1+Math.floor(rnd()*3)]}})}
+ else{try{let j=await getJSON(`${OM}?latitude=${list.map(r=>r[2]).join(',')}&longitude=${list.map(r=>r[3]).join(',')}&elevation=${list.map(r=>ft(r[5])).join(',')}&current=temperature_2m,wind_gusts_10m&hourly=snowfall,snow_depth,temperature_2m,wind_gusts_10m&past_days=3&forecast_days=4&timezone=auto`);
   if(!Array.isArray(j))j=[j];rows=j.map((x,i)=>{const H=x.hourly,ni=Math.max(0,H.time.indexOf(x.current.time.slice(0,13)+':00'));
-   return{r:list[i],n24:sum(H.snowfall,ni-23,ni+1),n72:sum(H.snowfall,ni-71,ni+1),next:sum(H.snowfall,ni+1,ni+73),depth:H.snow_depth[ni]==null?null:H.snow_depth[ni]*100,t:x.current.temperature_2m,g:x.current.wind_gusts_10m}})}
-  catch(e){$('#skiRows').innerHTML='<tr><td colspan="8" class="muted" style="text-align:left">Resort snow data could not be loaded right now.</td></tr>';return}}
- S.ski={...S.ski,key,rows,at:Date.now(),reg};renderSki()}
-const SKICOLS=[['name','Resort'],['n24','New snow 24 h'],['n72','New snow 72 h'],['next','Next 3 days'],['depth','Snow depth'],['t','Summit temp'],['g','Wind gusts'],['dist','From you']];
-function renderSki(){if(!S.ski.rows.length)return;const at={lat:S.loc.lat,lon:S.loc.lon};const rows=S.ski.rows.map(x=>({...x,name:x.r[0],dist:km(at,{lat:x.r[2],lon:x.r[3]})}));
- const[sk,dir]=S.ski.sort;rows.sort((a,b)=>sk==='name'?a.name.localeCompare(b.name)*dir:((a[sk]??-1e9)-(b[sk]??-1e9))*dir);
- const mxN=Math.max(1,...rows.map(x=>x.next||0)),fD=k=>imp()?Math.round(k*.621371)+' mi':Math.round(k)+' km',fDep=cm=>cm==null?'–':imp()?Math.round(cm/2.54)+' in':Math.round(cm)+' cm',fSn=cm=>!cm||cm<.25?(imp()?'0 in':'0 cm'):fS(cm);
+   return{r:list[i],n24:sum(H.snowfall,ni-23,ni+1),n72:sum(H.snowfall,ni-71,ni+1),next:sum(H.snowfall,ni+1,ni+73),depth:H.snow_depth[ni]==null?null:H.snow_depth[ni]*100,t:x.current.temperature_2m,g:x.current.wind_gusts_10m,surf:surfaceOf(H,ni),
+    gmax:Math.max(0,...(H.wind_gusts_10m||[]).slice(ni,ni+12).filter(v=>v!=null))}})}
+  catch(e){$('#skiRows').innerHTML='<tr><td colspan="9" class="muted" style="text-align:left">Resort snow data could not be loaded right now.</td></tr>';return}}
+ S.ski={...S.ski,key,rows,at:Date.now(),reg,inReg:new Set(list0.map(r=>r[0]))};renderSki();renderAlerts();loadRoads();loadSnotel()}
+const SKICOLS=[['name','Resort'],['n24','New snow 24 h'],['n72','New snow 72 h'],['next','Next 3 days'],['surf','Groomers'],['depth','Snow depth'],['t','Summit temp'],['g','Wind gusts'],['dist','From you']];
+const fDep=cm=>cm==null?'–':imp()?Math.round(cm/2.54)+' in':Math.round(cm)+' cm',fSn=cm=>!cm||cm<.25?(imp()?'0 in':'0 cm'):fS(cm);
+function renderSki(){if(!S.ski.rows.length)return;const at={lat:S.loc.lat,lon:S.loc.lon};const all=S.ski.rows.map(x=>({...x,name:x.r[0],dist:km(at,{lat:x.r[2],lon:x.r[3]}),fav:S.skiFav.includes(x.r[0])}));
+ const[sk,dir]=S.ski.sort;const cmp=(a,b)=>sk==='name'||sk==='surf'?String(sk==='surf'?a.surf[0]:a.name).localeCompare(sk==='surf'?b.surf[0]:b.name)*dir:((a[sk]??-1e9)-(b[sk]??-1e9))*dir;
+ const favR=all.filter(x=>x.fav).sort(cmp),rest=all.filter(x=>!x.fav&&S.ski.inReg.has(x.name)).sort(cmp),rows=[...favR,...rest];
+ const mxN=Math.max(1,...rows.map(x=>x.next||0)),fD=k=>imp()?Math.round(k*.621371)+' mi':Math.round(k)+' km';
  $('#skiHead').innerHTML=SKICOLS.map(([k,l])=>`<th ${sk===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-sk="${k}">${l}${sk===k?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('#skiRows').innerHTML=rows.map(x=>`<tr data-r="${esc(x.name)}" tabindex="0"><td class="rn">${esc(x.name)}<small>${esc(x.r[1])} · summit ${fE(x.r[5]/3.28084)}</small></td><td class="num ${x.n24>=15?'hot':''}">${fSn(x.n24)}</td><td class="num ${x.n72>=30?'hot':''}">${fSn(x.n72)}</td><td class="num ${x.next>=15?'hot':''}"><span class="bar" style="width:${Math.round(40*(x.next||0)/mxN)}px"></span>${fSn(x.next)}</td><td class="num">${fDep(x.depth)}</td><td class="num">${fT(x.t)}</td><td class="num">${fW(x.g)}</td><td class="num">${fD(x.dist)}</td></tr>`).join('');
- const by=k=>rows.slice().sort((a,b)=>(b[k]||0)-(a[k]||0))[0];const a=by('n24'),b=by('next'),c=by('depth');
- $('#skiSum').innerHTML=`<div><p class="eb">Most new snow, last 24 h</p><span class="v">${fSn(a.n24)}</span><b>${esc(a.name)}</b></div><div><p class="eb">Biggest storm coming, next 3 days</p><span class="v">${fSn(b.next)}</span><b>${esc(b.name)}</b></div><div><p class="eb">Deepest snow on the ground</p><span class="v">${fDep(c.depth)}</span><b>${esc(c.name)}</b></div>`;
- const pw=$('#powder'),big=Math.max(a.n24||0,b.next||0);pw.className='pill '+(big>=15?'ok':big>=5?'wait':'idle');pw.textContent=(a.n24||0)>=15?'Powder day somewhere':(b.next||0)>=15?'Powder on the way':big>=5?'Some fresh snow':'Quiet snow week';
- const rg=S.ski.reg==='near'?'nearest ski areas':S.ski.reg+' ski areas';$('#skiSub').textContent=`${rows.length} ${rg}, estimated at each summit${S.sample?' · sample data':''}`;
+ $('#skiRows').innerHTML=rows.map((x,k)=>`<tr data-r="${esc(x.name)}" tabindex="0" class="${x.fav?'fav':''} ${x.fav&&k===favR.length-1&&rest.length?'sep':''}"><td class="rn"><button class="st" data-fv="${esc(x.name)}" aria-pressed="${x.fav}" aria-label="${x.fav?'Remove from':'Add to'} my mountains">${x.fav?'★':'☆'}</button>${esc(x.name)}<small style="padding-left:30px">${esc(x.r[1])} · summit ${fE(x.r[5]/3.28084)}</small></td><td class="num ${x.n24>=15?'hot':''}">${fSn(x.n24)}</td><td class="num ${x.n72>=30?'hot':''}">${fSn(x.n72)}</td><td class="num ${x.next>=15?'hot':''}"><span class="bar" style="width:${Math.round(40*(x.next||0)/mxN)}px"></span>${fSn(x.next)}</td><td style="text-align:left">${esc(x.surf[0])}</td><td class="num">${fDep(x.depth)}</td><td class="num">${fT(x.t)}</td><td class="num">${fW(x.g)}</td><td class="num">${fD(x.dist)}</td></tr>`).join('');
+ const inR=rest.concat(favR.filter(x=>S.ski.inReg.has(x.name)));const by=k=>inR.slice().sort((a,b)=>(b[k]||0)-(a[k]||0))[0];const a=by('n24'),b=by('next'),c=by('depth');
+ const rgn=S.ski.reg==='near'?'Nearby':S.ski.reg;$('#skiSum').innerHTML=a?`${esc(rgn)}: most new snow at <b>${esc(a.name)}</b> (${fSn(a.n24)}) · biggest storm coming to <b>${esc(b.name)}</b> (${fSn(b.next)}) · deepest at <b>${esc(c.name)}</b> (${fDep(c.depth)}).`:'';
+ // my mountains
+ $('#skiFavs').innerHTML=favR.length?favR.map(x=>{const pw=(x.n24||0)>=15||(x.next||0)>=15;const sn=S.snotel&&S.snotel[x.name];
+  return`<div class="fm"><h3><span>${esc(x.name)}</span><span style="display:flex;gap:8px;align-items:center">${pw?'<span class="pill ok">Powder</span>':''}<button data-fv="${esc(x.name)}" aria-label="Remove ${esc(x.name)} from my mountains" title="Remove" style="color:var(--app);font-size:18px">★</button></span></h3>
+  <div class="nums"><div><b class="${x.n24>=15?'hot':''}">${fSn(x.n24)}</b><span>New, 24 h</span></div><div><b class="${x.next>=15?'hot':''}">${fSn(x.next)}</b><span>Next 3 days</span></div><div><b>${fT(x.t)}</b><span>At the top</span></div></div>
+  <div><p class="surf">Groomers: ${esc(x.surf[0])}</p><p>${esc(x.surf[1])}${(x.gmax||x.g)>=65?' Strong gusts could close upper lifts.':''}</p></div>
+  ${sn?`<p class="meas">${sn}</p>`:''}<button class="open" data-r2="${esc(x.name)}">See full forecast →</button></div>`}).join(''):'<p class="muted" style="margin:0">Tap ☆ next to any resort to add it to My mountains.</p>';
+ const pw=$('#powder'),fp=favR.find(x=>(x.next||0)>=15||(x.n24||0)>=15),big=Math.max(a?a.n24||0:0,b?b.next||0:0);pw.className='pill '+(fp||big>=15?'ok':big>=5?'wait':'idle');pw.textContent=fp?`Powder at ${fp.name}`:a&&(a.n24||0)>=15?'Powder day somewhere':b&&(b.next||0)>=15?'Powder on the way':big>=5?'Some fresh snow':'Quiet snow week';
+ $('#skiSub').textContent=`My mountains plus ${rest.length+favR.filter(x=>S.ski.inReg.has(x.name)).length} ${S.ski.reg==='near'?'nearest ski areas':S.ski.reg+' ski areas'}, estimated at each summit${S.sample?' · sample data':''}`;
  $('#skiUpd').textContent=S.sample?'':'Updated '+new Date(S.ski.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+/* ---------- I-70 and mountain roads (CDOT COtrip public feed) ---------- */
+const COTRIP='https://api-511x-co.carsprogram.org/events/map-features?eventClassifications=';
+function firstCoord(g){let c=g&&g.coordinates;while(Array.isArray(c)&&Array.isArray(c[0]))c=c[0];return Array.isArray(c)?c:null}
+function evNow(p,now){const er=p.eventReport||{},w=er.scheduleOccurrences||[];if(!w.length){const b=(er.beginTime||{}).time;return!(b&&b>now)}return w.some(x=>{const a=(x.startTime||{}).time,e=(x.endTime||{}).time;return(!a||a<=now)&&(!e||e>=now)})}
+const stripH=v=>{const d=document.createElement('div');d.innerHTML=String(v||'').replace(/<br\s*\/?>/gi,' ');return(d.textContent||'').replace(/\s+/g,' ').trim()};
+async function loadRoads(){const el=$('#roads'),co=S.ski.reg==='Colorado'||/Colorado/.test(S.loc.region||'')||S.skiFav.some(n=>{const r=RESORTS.find(x=>x[0]===n);return r&&r[1]==='Colorado'});
+ if(!co){el.hidden=true;return}el.hidden=false;if(S.roads&&Date.now()-S.roads.at<6e5)return renderRoads();
+ const L=[['ch','chainLaws','Chain law'],['cl','roadClosures','Closure'],['in','roadReports','Incident'],['wd','winterDriving','Winter driving']];
+ if(S.sample){S.roads={at:Date.now(),sample:true,items:[{t:'ch',lab:'Traction law',h:'I-70 westbound from Morrison (exit 259) to Vail (exit 176): Traction Law in effect.',dir:'westbound',u:Date.now()-36e5},{t:'wd',lab:'Winter driving',h:'Icy spots on I-70 at the Eisenhower–Johnson tunnels.',dir:'both',u:Date.now()-72e5}]};return renderRoads()}
+ const now=Date.now(),res=await Promise.allSettled(L.map(([k,c,l])=>getJSON(COTRIP+c).then(j=>({k,l,f:j.features||[]}))));
+ if(res.every(r=>r.status==='rejected')){S.roads={at:now,fail:true,items:[]};return renderRoads()}
+ const items=[];for(const r of res){if(r.status!=='fulfilled')continue;for(const f of r.value.f){const p=f.properties||{},rt=String(p.route||'');if(!/^(I-70|CO 9|US 6|US 40|CO 91)$/.test(rt))continue;const c=firstCoord(f.geometry);if(!c||c[1]<39.3||c[1]>39.85||c[0]<-106.45||c[0]>-105.15)continue;if(!evNow(p,now))continue;
+  const er=p.eventReport||{},loc=er.location||{},desc=er.eventDescription||{},dirn=loc.linkDirection==='BOTH_DIRECTIONS'?'both directions':({E:['eastbound','westbound'],W:['westbound','eastbound'],N:['northbound','southbound'],S:['southbound','northbound']}[loc.routePositiveBearing]||[])[loc.linkDirection==='POSITIVE_DIRECTION'?0:1]||'';
+  items.push({t:r.value.k,lab:r.value.l,h:stripH(p.title||desc.descriptionHeader||desc.descriptionFull||rt),dir:dirn,u:p.updated,id:p.id})}}
+ const ord={cl:0,ch:1,in:2,wd:3};items.sort((a,b)=>ord[a.t]-ord[b.t]);S.roads={at:now,items};renderRoads()}
+function renderRoads(){const el=$('#roads'),R=S.roads;if(!R)return;const cl=R.items.filter(x=>x.t==='cl').length,ch=R.items.filter(x=>x.t==='ch').length;
+ const pill=R.fail?'<span class="pill idle">Live feed unavailable</span>':cl?`<span class="pill bad">${cl} closure${cl>1?'s':''}</span>`:ch?'<span class="pill wait">Chain or traction law</span>':'<span class="pill ok">No closures or chain laws</span>';
+ el.innerHTML=`<div class="rh"><h3>Getting there: I-70 and the mountain roads${R.sample?' <span class="muted" style="font-weight:400;font-size:13px">· sample</span>':''}</h3>${pill}</div>`+
+ (R.fail?'<p class="muted" style="margin:0">The CDOT feed can’t be read from this page right now. Check the links below before you drive.</p>':R.items.length?`<ul>${R.items.slice(0,6).map(x=>`<li><span class="tg2 ${x.t==='cl'?'cl':x.t==='ch'?'ch':'in'}">${esc(x.lab)}</span><span>${esc(x.h)}</span>${x.dir||x.u?`<small>${esc([x.dir,x.u?'updated '+new Date(x.u).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')}</ul>${R.items.length>6?`<p class="muted" style="margin:8px 0 0">+${R.items.length-6} more on COtrip</p>`:''}`:'<p class="muted" style="margin:0">Nothing reported between Denver and Vail or on CO 9 to Breckenridge right now.</p>')+
+ `<div class="lk"><a href="https://www.cotrip.org/">COtrip live map and cameras</a><a href="https://goi70.com/travel/">I-70 travel times</a></div>`}
+/* ---------- measured snow at nearby SNOTEL stations (USDA NRCS) ---------- */
+const AWDB='https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/';
+async function loadSnotel(){if(S.sample||!S.skiFav.length)return;const favs=RESORTS.filter(r=>S.skiFav.includes(r[0]));const states=[...new Set(favs.map(r=>({Colorado:'CO',Utah:'UT',California:'CA',Wyoming:'WY',Montana:'MT',Idaho:'ID',Washington:'WA',Oregon:'OR','New Mexico':'NM',Arizona:'AZ',Nevada:'NV'})[r[1]]).filter(Boolean))];if(!states.length)return;
+ try{let cache=store.get('snotelSt',null);if(!cache||Date.now()-cache.at>6048e5||states.some(x=>!cache.st.includes(x))){const j=await getJSON(`${AWDB}stations?stationTriplets=${states.map(x=>'*:'+x+':SNTL').join(',')}&elements=SNWD&returnStationElements=false&activeOnly=true`);
+   cache={at:Date.now(),st:states,list:(j||[]).map(x=>({t:x.stationTriplet,n:x.name,lat:x.latitude,lon:x.longitude,e:x.elevation}))};store.set('snotelSt',cache)}
+  const pick={};for(const r of favs){let b=null,bd=25;for(const s2 of cache.list){const d=km({lat:r[2],lon:r[3]},{lat:s2.lat,lon:s2.lon});if(d<bd){bd=d;b=s2}}if(b)pick[r[0]]={...b,d:bd}}
+  const tr=[...new Set(Object.values(pick).map(x=>x.t))];if(!tr.length)return;const end=new Date(),beg=new Date(end-4*864e5),iso=d=>d.toISOString().slice(0,10);
+  const j=await getJSON(`${AWDB}data?stationTriplets=${tr.join(',')}&elements=SNWD&duration=DAILY&beginDate=${iso(beg)}&endDate=${iso(end)}`);const val={};
+  for(const st of j||[]){const el=(st.data||[]).find(d=>((d.stationElement||{}).elementCode)==='SNWD');const v=((el&&el.values)||[]).filter(x=>x.value!=null);if(v.length)val[st.stationTriplet]=v}
+  S.snotel={};for(const[n,s2]of Object.entries(pick)){const v=val[s2.t];if(!v)continue;const last=v[v.length-1],prev=v.length>1?v[v.length-2]:null,dl=prev?last.value-prev.value:null,toCm=x=>x*2.54;
+   S.snotel[n]=`<b>Measured:</b> ${esc(fDep(toCm(last.value)))} of snow on the ground at the ${esc(s2.n)} weather station (${esc(fE(s2.e/3.28084))}, ${s2.d<1.6?'right by the resort':Math.round(imp()?s2.d*.621:s2.d)+(imp()?' mi':' km')+' away'})${dl!=null?`, ${dl>0?'up '+esc(fDep(toCm(dl))):dl<0?'down '+esc(fDep(toCm(-dl))):'no change'} since the day before`:''}. Reading from ${esc(new Date(last.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}.`}
+  renderSki()}catch(e){S.snotel=null}}
 function renderMountain(){renderSki()}
 
 function drawHistory(){const s=$('#hsvg2'),hs=S.hist;if(!D||!hs||!hs.yrs.length)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const ys=hs.yrs,td=D.td,fc=D.d.max[td],yr=+D.d.time[td].slice(0,4);
@@ -1301,7 +1378,9 @@ $('#openTo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');i
 $('#skiState').addEventListener('change',e=>{const v=e.target.value;store.set('skiState',v);loadSki(true)});
 $('#skiHead').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk;S.ski.sort=S.ski.sort[0]===k?[k,-S.ski.sort[1]]:[k,k==='name'||k==='dist'?1:-1];renderSki()});
 const openResort=n=>{const r=RESORTS.find(x=>x[0]===n);if(r){setLoc({name:r[0],region:r[1]+' · ski area',lat:r[2],lon:r[3]});scrollTo({top:0,behavior:'smooth'})}};
-$('#skiRows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)openResort(tr.dataset.r)});
+const toggleFav=n=>{const i=S.skiFav.indexOf(n);if(i>=0)S.skiFav.splice(i,1);else S.skiFav.push(n);store.set('skiFav',S.skiFav);loadSki(true)};
+$('#skiRows').addEventListener('click',e=>{const st=e.target.closest('[data-fv]');if(st){e.stopPropagation();toggleFav(st.dataset.fv);return}const tr=e.target.closest('tr[data-r]');if(tr)openResort(tr.dataset.r)});
+$('#skiFavs').addEventListener('click',e=>{const st=e.target.closest('[data-fv]');if(st){toggleFav(st.dataset.fv);return}const o=e.target.closest('[data-r2]');if(o)openResort(o.dataset.r2)});
 $('#skiRows').addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-r]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openResort(tr.dataset.r)}});
 $('#sSlide').addEventListener('input',e=>{SUN.live=false;stopPlay();cancelAnimationFrame(SUN.raf);setSun(+e.target.value)});
 $('#sNow').addEventListener('click',()=>{SUN.live=true;stopPlay();animTo(nowMin(),900)});

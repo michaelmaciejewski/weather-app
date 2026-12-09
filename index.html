@@ -458,6 +458,12 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
   <details class="hw"><summary>How to read this</summary><p>The moon picture is lit the way it looks tonight. The moon takes about 29.5 days to go from new (dark) to full and back. Its distance changes through the month: when a full moon happens near its closest point, it looks slightly bigger and brighter, which is often called a supermoon. A bright moon washes out faint stars, so new moon weeks are best for stargazing.</p></details>
 </div></section>
 <style>
+.phb{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line-100);padding-bottom:16px;margin-bottom:20px}
+.phb:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:8px}
+.phb[aria-expanded=false]{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.phb .phr{display:flex;gap:12px;align-items:center}.phb .chev{color:var(--ink-300);transition:transform 240ms var(--ease)}.phb[aria-expanded=true] .chev{transform:rotate(180deg)}
+.stsum{margin:6px 0 0;font-weight:600;font-size:15px}.phb[aria-expanded=true] .stsum{display:none}
+#stBody[hidden]{display:none}
 .stg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:32px;align-items:start}
 @media(max-width:860px){.stg{grid-template-columns:minmax(0,1fr)}}
 .sth{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:10px}
@@ -483,7 +489,8 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
 .stmet b{color:var(--ink-100)}
 </style>
 <section class="band" id="stars"><div class="pan glass">
-  <div class="ph"><div><h2 class="dt">Stargazing</h2><p class="muted" id="stSub" style="margin:4px 0 0"></p></div><span class="pill idle" id="stPill">–</span></div>
+  <button class="ph phb" id="stTog" aria-expanded="false" aria-controls="stBody"><div><h2 class="dt">Stargazing</h2><p class="muted" id="stSub" style="margin:4px 0 0"></p><p class="stsum" id="stSum"></p></div><span class="phr"><span class="pill idle" id="stPill">–</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+  <div id="stBody" hidden>
   <div class="stg">
     <div>
       <p class="eb">Viewing conditions tonight, hour by hour</p>
@@ -499,6 +506,7 @@ input[type=number],input[type=time],select{min-height:44px;font-size:16px;paddin
   </div>
   <p class="stmet" id="stMeteor"></p>
   <details class="hw"><summary>How to read this</summary><p>The bars score each hour of tonight from 0 to 100 for seeing stars. Three things matter: clouds (from the blended forecast), how dark the sky is (it takes over an hour after sunset to get fully dark), and the moon (a bright moon washes out faint stars). The round map is the whole sky above you: the edge is the horizon and the centre is straight overhead. Hold it above your head with the N at the top pointing north, and east and west will line up too. Planets look like bright stars that don't twinkle. Meteor shower rates are for a perfectly dark sky; from a city you'll see far fewer.</p></details>
+  </div>
 </div></section>
 
 <style>
@@ -1105,7 +1113,7 @@ function renderStars(){if(!D)return;const N=nightIdx(),h=D.h,hrs=[];for(let i=N.
  const bs=Math.round(avg(hrs.slice(best.a,best.b+1).map(x=>x.s)));
  $('#stHours').innerHTML=hrs.map((x,k)=>{const c=x.s>=70?'var(--success)':x.s>=40?'var(--app)':'var(--line-200)';const lab=+h.time[x.i].slice(11,13);return`<div class="${k>=best.a&&k<=best.b&&bs>=40?'b':''}" title="${esc(hr(h.time[x.i]))}: ${x.s}/100 · ${Math.round(x.cl)}% cloud"><i style="height:${Math.max(3,x.s)}%;background:${c}"></i><span>${k%2===0?(lab===0?'12a':lab%12+(lab<12?'a':'p')):''}</span></div>`}).join('');
  const why=[];const bh=hrs.slice(best.a,best.b+1);if(avg(bh.map(x=>x.cl))<25)why.push('clear skies');else if(avg(bh.map(x=>x.cl))<55)why.push('some clouds');else why.push('mostly cloudy');why.push(Math.max(...bh.map(x=>x.ma))<0?'moon down':avg(bh.map(x=>x.mi))<.25?'faint moon':'bright moon up');
- $('#stBest').textContent=bs<25?`Not a great night for stars: ${why[0]}${top.s>=15?`. Your best chance is around ${hr(h.time[top.i])}`:''}.`:`Best tonight: ${hr(h.time[hrs[best.a].i])} to ${hr(P(h.time[hrs[best.b].i])+36e5)} · ${why.join(', ')}`;
+ const bestTxt=bs<25?`Not a great night for stars: ${why[0]}${top.s>=15?`. Your best chance is around ${hr(h.time[top.i])}`:''}.`:`Best tonight: ${hr(h.time[hrs[best.a].i])} to ${hr(P(h.time[hrs[best.b].i])+36e5)} · ${why.join(', ')}`;$('#stBest').textContent=bestTxt;$('#stSum').textContent=bestTxt;
  const pill=$('#stPill');pill.className='pill '+(bs>=70?'ok':bs>=40?'wait':'idle');pill.textContent=bs>=70?'Great night':bs>=40?'Decent night':'Poor night';
  const T=window.SunCalc?SunCalc.getTimes(new Date(dayBase()+12*36e5),S.loc.lat,S.loc.lon):null,mi=hrs[0].mi,mt=window.SunCalc?SunCalc.getMoonTimes(new Date(dayBase()+12*36e5),S.loc.lat,S.loc.lon):null,ac=Math.round(avg(hrs.map(x=>x.cl)));
  $('#stFactors').innerHTML=`<div><span>Clouds</span><b>${ac}% overnight</b><span>${ac<25?'Mostly clear':ac<55?'Partly cloudy':'Mostly cloudy'} · ${active().length||1} forecasts</span></div><div><span>Darkness</span><b>${!T?'About 1½ h after sunset':T.night&&!isNaN(T.night)?'Fully dark '+lt(T.night):'Never fully dark'}</b><span>${!T?'When the last glow fades':T.night&&!isNaN(T.night)?'About '+dur((T.night-T.sunset)/6e4)+' after sunset':'Twilight lasts all night this time of year'}</span></div><div><span>Moon</span><b>${Math.round(mi*100)}% lit</b><span>${mi<.15?'Barely any moonlight':mt&&mt.set&&!isNaN(mt.set)?'Sets '+lt(mt.set):mt&&mt.rise?'Rises '+lt(mt.rise):'Up all night'}</span></div>`;
@@ -1211,7 +1219,8 @@ function surfaceOf(H,ni){const T=H.temperature_2m||[],sn=H.snowfall||[];const n2
  if(pmx>1&&pmn<-3)return['Firm early','It thawed then refroze, so groomers start firm or icy and soften as the day warms.'];
  if(pmx<-6)return['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'];
  return['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']}
-async function loadSki(force){const reg=skiRegion(),list0=skiList(reg),favs=RESORTS.filter(r=>S.skiFav.includes(r[0])),list=[...new Set([...list0,...favs])],key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample+S.skiFav.join();
+const skiNear=()=>RESORTS.some(r=>km({lat:+S.loc.lat,lon:+S.loc.lon},{lat:r[2],lon:r[3]})<=300);
+async function loadSki(force){const sec=$('#skisec');sec.hidden=!skiNear();if(sec.hidden)return;const reg=skiRegion(),list0=skiList(reg),favs=RESORTS.filter(r=>S.skiFav.includes(r[0])),list=[...new Set([...list0,...favs])],key=reg+(reg==='near'?S.loc.lat+','+S.loc.lon:'')+S.sample+S.skiFav.join();
  if(!force&&S.ski.key===key&&Date.now()-S.ski.at<18e5)return renderSki();
  const sel=$('#skiState');sel.innerHTML=`<option value="near">Nearest to me</option>`+SKI_STATES.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');sel.value=reg;
  const ft=f=>Math.round(f/3.28084);let rows=[];const SURF=[['Fresh snow','Groomers will have new snow on top. Soft and grippy.'],['Firm early','It thawed then refroze, so groomers start firm or icy and soften as the day warms.'],['Cold and fast','Dry, cold snow. Groomers will be packed, fast and squeaky.'],['Packed groomers','No new snow lately and steady cold. Typical firm packed powder.']];
@@ -1273,7 +1282,7 @@ async function loadSnotel(){if(S.sample||!S.skiFav.length)return;const favs=RESO
   S.snotel={};for(const[n,s2]of Object.entries(pick)){const v=val[s2.t];if(!v)continue;const last=v[v.length-1],prev=v.length>1?v[v.length-2]:null,dl=prev?last.value-prev.value:null,toCm=x=>x*2.54;
    S.snotel[n]=`<b>Measured:</b> ${esc(fDep(toCm(last.value)))} of snow on the ground at the ${esc(s2.n)} weather station (${esc(fE(s2.e/3.28084))}, ${s2.d<1.6?'right by the resort':Math.round(imp()?s2.d*.621:s2.d)+(imp()?' mi':' km')+' away'})${dl!=null?`, ${dl>0?'up '+esc(fDep(toCm(dl))):dl<0?'down '+esc(fDep(toCm(-dl))):'no change'} since the day before`:''}. Reading from ${esc(new Date(last.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}.`}
   renderSki()}catch(e){S.snotel=null}}
-function renderMountain(){renderSki()}
+function renderMountain(){if($('#skisec').hidden)return;renderSki()}
 
 function drawHistory(){const s=$('#hsvg2'),hs=S.hist;if(!D||!hs||!hs.yrs.length)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const ys=hs.yrs,td=D.td,fc=D.d.max[td],yr=+D.d.time[td].slice(0,4);
  const nh=avg(ys.map(y=>y.max)),nl=avg(ys.map(y=>y.min));const rh=ys.reduce((a,b)=>b.max>a.max?b:a),rl=ys.reduce((a,b)=>b.min<a.min?b:a);const df=Math.round(dT(fc-nh));
@@ -1397,6 +1406,8 @@ $('#smTime').addEventListener('click',e=>{const b=e.target.closest('[data-st]');
   tip.style.left=Math.min(r.width-tip.offsetWidth,Math.max(0,best.xy[0]/k+12))+'px';tip.style.top=Math.max(0,best.xy[1]/k-10)+'px'};
  w.addEventListener('pointermove',show);w.addEventListener('pointerdown',show);w.addEventListener('pointerleave',()=>tip.hidden=true)}
 try{new IntersectionObserver((es,ob)=>{if(es.some(x=>x.isIntersecting)){loadAstro();loadLibs();ob.disconnect()}},{rootMargin:'800px'}).observe($('#stars'))}catch(e){loadAstro()}
+{const tg=$('#stTog'),body=$('#stBody'),set=o=>{tg.setAttribute('aria-expanded',o);body.hidden=!o};set(!!store.get('stOpen',false));
+ tg.addEventListener('click',()=>{const o=tg.getAttribute('aria-expanded')!=='true';set(o);store.set('stOpen',o);if(o){loadAstro();if(D)drawSkyMap()}})}
 let dragI=null;
 $('#pml').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-i]');if(!li)return;dragI=+li.dataset.i;li.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragI))}catch(x){}});
 $('#pml').addEventListener('dragover',e=>{const li=e.target.closest('li[data-i]');if(!li||dragI==null)return;e.preventDefault();$('#pml').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});
